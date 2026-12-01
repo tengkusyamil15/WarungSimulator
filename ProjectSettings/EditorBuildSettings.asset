@@ -4,15 +4,5 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes:
-  - enabled: 1
-    path: Assets/_WarungSimulator/Scenes/BootScene.unity
-    guid: 522e4c334a40e6b4a96579eb14efb5a3
-  - enabled: 1
-    path: Assets/_WarungSimulator/Scenes/MainMenu.unity
-    guid: 617b0c2b86755e84487cc051f429c2d2
-  - enabled: 1
-    path: Assets/_WarungSimulator/Scenes/MainScene.unity
-    guid: 589076e0e64a42148bbaeda11453f512
-  m_configObjects:
-    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_Scenes: []
+  m_configObjects: {}
