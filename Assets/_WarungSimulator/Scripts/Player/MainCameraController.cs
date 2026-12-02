@@ -386,6 +386,8 @@ public class MainCameraController : MonoBehaviour
     // INTERACTION RAYCAST
     // ==============================
 
+    
+    
     void InteractionRaycast()
     {
         Ray ray = playerCamera.ViewportPointToRay(
@@ -400,14 +402,51 @@ public class MainCameraController : MonoBehaviour
             QueryTriggerInteraction.Collide
         );
 
+        Debug.DrawRay(
+            ray.origin,
+            ray.direction * interactDistance,
+            hasTarget ? Color.green : Color.red
+        );
+
         if (hasTarget && Input.GetKeyDown(interactKey))
         {
-            interactionHit.collider.SendMessageUpwards(
-                "Interact",
-                SendMessageOptions.DontRequireReceiver
+            Debug.Log(
+                "[RAYCAST] Mengenai objek: " +
+                interactionHit.collider.name
             );
+
+            // Cek KulkasDoor
+            KulkasDoor kulkas =
+                interactionHit.collider.GetComponentInParent<KulkasDoor>();
+
+            // Cek ShowcaseDoor
+            ShowcaseDoor showcase =
+                interactionHit.collider.GetComponentInParent<ShowcaseDoor>();
+
+            if (kulkas != null)
+            {
+                Debug.Log("[RAYCAST] KulkasDoor ditemukan!");
+
+                kulkas.Interact();
+            }
+            else if (showcase != null)
+            {
+                Debug.Log("[RAYCAST] ShowcaseDoor ditemukan!");
+
+                showcase.Interact();
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "[RAYCAST] Tidak ditemukan script interaksi pada " +
+                    interactionHit.collider.name +
+                    " maupun parent-nya!"
+                );
+            }
         }
     }
+
+
 
     // ==============================
     // CROSSHAIR
