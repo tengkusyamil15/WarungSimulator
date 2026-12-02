@@ -1,16 +1,27 @@
 
 using UnityEngine;
 
+[RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(Camera))]
 public class MainCameraController : MonoBehaviour
 {
     [Header("Movement")]
     public float moveSpeed = 4f;
     public float crouchSpeed = 2f;
+    public float sprintSpeed = 7f;
     public float gravity = 20f;
 
+    [Header("Jump")]
+    public float jumpHeight = 0.3f;
+
     [Header("Mouse Look")]
-    public float mouseSensitivity = 2f;
+    public float mouseSensitivity = 0.5f;
     public float maxLookAngle = 80f;
+
+    [Header("Camera Zoom")]
+    public float minZoomFOV = 30f;
+    public float zoomSpeed = 10f;
+    public float zoomSmooth = 12f;
 
     [Header("Head Bob")]
     public float bobSpeed = 10f;
@@ -27,25 +38,75 @@ public class MainCameraController : MonoBehaviour
     public LayerMask groundLayer = ~0;
     public float groundCheckDistance = 0.2f;
 
+    [Header("Interaction / Raycast")]
+    public float interactDistance = 3f;
+    public LayerMask interactionLayer = ~0;
+    public KeyCode interactKey = KeyCode.E;
+
+    [Header("Crosshair")]
+    public bool showCrosshair = true;
+    public float crosshairSize = 8f;
+    public float crosshairThickness = 2f;
+    public Color crosshairColor = Color.white;
+    public Color targetColor = Color.green;
+
+    // Components
+    private CharacterController controller;
+    private Camera playerCamera;
+
+    // Mouse
     private float xRotation;
     private float yRotation;
-    private float verticalVelocity;
-    private float bobTimer;
 
+    // Camera Zoom
+    private float defaultFieldOfView;
+    private float targetFieldOfView;
+
+    // Movement
+    private float verticalVelocity;
     private float currentHeight;
+
+    // Head Bob
+    private float bobTimer;
     private float currentBobY;
     private float currentBobX;
 
+    // States
     private bool isCrouching;
     private bool isGrounded;
+    private bool isSprinting;
 
-    private Vector3 startPosition;
+    // Raycast
+    private RaycastHit interactionHit;
+    private bool hasTarget;
+
+    public bool IsGrounded => isGrounded;
+    public bool IsCrouching => isCrouching;
+    public bool IsSprinting => isSprinting;
+    public bool HasTarget => hasTarget;
+    public RaycastHit CurrentTarget => interactionHit;
 
     void Start()
     {
-        startPosition = transform.position;
+        controller = GetComponent<CharacterController>();
+        playerCamera = GetComponent<Camera>();
 
         currentHeight = standingHeight;
+
+        controller.height = standingHeight;
+        controller.radius = 0.3f;
+
+        controller.center = new Vector3(
+            0f,
+            -standingHeight / 2f,
+            0f
+        );
+
+        controller.minMoveDistance = 0f;
+
+        // Save default camera zoom
+        defaultFieldOfView = playerCamera.fieldOfView;
+        targetFieldOfView = defaultFieldOfView;
 
         Vector3 angles = transform.eulerAngles;
 
@@ -59,10 +120,18 @@ public class MainCameraController : MonoBehaviour
     void Update()
     {
         MouseLook();
-        GroundCheck();
-        Movement();
+
+        CameraZoom();
+
         Crouch();
+
+        GroundCheck();
+
+        Movement();
+
         HeadBob();
+
+        InteractionRaycast();
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -76,6 +145,10 @@ public class MainCameraController : MonoBehaviour
             Cursor.visible = false;
         }
     }
+
+    // ==============================
+    // MOUSE LOOK
+    // ==============================
 
     void MouseLook()
     {
@@ -98,22 +171,56 @@ public class MainCameraController : MonoBehaviour
         );
     }
 
-    void GroundCheck()
+    // ==============================
+    // CAMERA ZOOM
+    // ==============================
+
+    void CameraZoom()
     {
-        isGrounded = Physics.Raycast(
-            transform.position,
-            Vector3.down,
-            out RaycastHit hit,
-            currentHeight + groundCheckDistance,
-            groundLayer,
-            QueryTriggerInteraction.Ignore
+        float scrollInput = Input.GetAxis("Mouse ScrollWheel");
+
+        // Scroll Up = Zoom In
+        // Scroll Down = Zoom Out
+
+        if (scrollInput != 0f)
+        {
+            targetFieldOfView -= scrollInput * zoomSpeed * 10f;
+        }
+
+        // Zoom In cannot exceed minimum FOV.
+        // Zoom Out cannot exceed default FOV.
+
+        targetFieldOfView = Mathf.Clamp(
+            targetFieldOfView,
+            minZoomFOV,
+            defaultFieldOfView
         );
 
-        if (isGrounded && verticalVelocity < 0)
+        // Smooth camera zoom
+        playerCamera.fieldOfView = Mathf.Lerp(
+            playerCamera.fieldOfView,
+            targetFieldOfView,
+            Time.deltaTime * zoomSmooth
+        );
+    }
+
+    // ==============================
+    // GROUND CHECK
+    // ==============================
+
+    void GroundCheck()
+    {
+        isGrounded = controller.isGrounded;
+
+        if (isGrounded && verticalVelocity < 0f)
         {
-            verticalVelocity = 0f;
+            verticalVelocity = -2f;
         }
     }
+
+    // ==============================
+    // MOVEMENT + SPRINT + JUMP
+    // ==============================
 
     void Movement()
     {
@@ -134,10 +241,38 @@ public class MainCameraController : MonoBehaviour
 
         move = Vector3.ClampMagnitude(move, 1f);
 
-        float speed = isCrouching
-            ? crouchSpeed
-            : moveSpeed;
+        // Sprint
+        isSprinting =
+            Input.GetKey(KeyCode.LeftShift) &&
+            !isCrouching &&
+            move.sqrMagnitude > 0.01f;
 
+        float speed;
+
+        if (isCrouching)
+        {
+            speed = crouchSpeed;
+        }
+        else if (isSprinting)
+        {
+            speed = sprintSpeed;
+        }
+        else
+        {
+            speed = moveSpeed;
+        }
+
+        // Jump
+        if (isGrounded && Input.GetKeyDown(KeyCode.Space))
+        {
+            verticalVelocity = Mathf.Sqrt(
+                2f * gravity * jumpHeight
+            );
+
+            isGrounded = false;
+        }
+
+        // Gravity
         if (!isGrounded)
         {
             verticalVelocity -= gravity * Time.deltaTime;
@@ -147,8 +282,29 @@ public class MainCameraController : MonoBehaviour
             move * speed +
             Vector3.up * verticalVelocity;
 
-        transform.position += movement * Time.deltaTime;
+        CollisionFlags collisionFlags = controller.Move(
+            movement * Time.deltaTime
+        );
+
+        // Update grounded state
+        if ((collisionFlags & CollisionFlags.Below) != 0)
+        {
+            isGrounded = true;
+
+            if (verticalVelocity < 0f)
+            {
+                verticalVelocity = -2f;
+            }
+        }
+        else
+        {
+            isGrounded = controller.isGrounded;
+        }
     }
+
+    // ==============================
+    // CROUCH
+    // ==============================
 
     void Crouch()
     {
@@ -166,7 +322,19 @@ public class MainCameraController : MonoBehaviour
             targetHeight,
             Time.deltaTime * crouchSmooth
         );
+
+        controller.height = currentHeight;
+
+        controller.center = new Vector3(
+            0f,
+            -currentHeight / 2f,
+            0f
+        );
     }
+
+    // ==============================
+    // HEAD BOB
+    // ==============================
 
     void HeadBob()
     {
@@ -184,7 +352,9 @@ public class MainCameraController : MonoBehaviour
         {
             float speed = isCrouching
                 ? bobSpeed * 0.65f
-                : bobSpeed;
+                : isSprinting
+                    ? bobSpeed * 1.3f
+                    : bobSpeed;
 
             bobTimer += Time.deltaTime * speed;
 
@@ -210,15 +380,75 @@ public class MainCameraController : MonoBehaviour
             targetBobY,
             Time.deltaTime * bobSmooth
         );
+    }
 
-        Vector3 position = transform.position;
+    // ==============================
+    // INTERACTION RAYCAST
+    // ==============================
 
-        position.y = startPosition.y
-            - (standingHeight - currentHeight)
-            + currentBobY;
+    void InteractionRaycast()
+    {
+        Ray ray = playerCamera.ViewportPointToRay(
+            new Vector3(0.5f, 0.5f, 0f)
+        );
 
-        position.x += currentBobX;
+        hasTarget = Physics.Raycast(
+            ray,
+            out interactionHit,
+            interactDistance,
+            interactionLayer,
+            QueryTriggerInteraction.Collide
+        );
 
-        transform.position = position;
+        if (hasTarget && Input.GetKeyDown(interactKey))
+        {
+            interactionHit.collider.SendMessageUpwards(
+                "Interact",
+                SendMessageOptions.DontRequireReceiver
+            );
+        }
+    }
+
+    // ==============================
+    // CROSSHAIR
+    // ==============================
+
+    void OnGUI()
+    {
+        if (!showCrosshair)
+            return;
+
+        float centerX = Screen.width / 2f;
+        float centerY = Screen.height / 2f;
+
+        Color originalColor = GUI.color;
+
+        GUI.color = hasTarget
+            ? targetColor
+            : crosshairColor;
+
+        // Horizontal line
+        GUI.DrawTexture(
+            new Rect(
+                centerX - crosshairSize / 2f,
+                centerY - crosshairThickness / 2f,
+                crosshairSize,
+                crosshairThickness
+            ),
+            Texture2D.whiteTexture
+        );
+
+        // Vertical line
+        GUI.DrawTexture(
+            new Rect(
+                centerX - crosshairThickness / 2f,
+                centerY - crosshairSize / 2f,
+                crosshairThickness,
+                crosshairSize
+            ),
+            Texture2D.whiteTexture
+        );
+
+        GUI.color = originalColor;
     }
 }
