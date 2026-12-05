@@ -18549,8 +18549,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 38
-  m_fontSizeBase: 38
+  m_fontSize: 42
+  m_fontSizeBase: 42
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -33024,6 +33024,8 @@ GameObject:
   - component: {fileID: 1150312281}
   - component: {fileID: 1150312283}
   - component: {fileID: 1150312282}
+  - component: {fileID: 1150312285}
+  - component: {fileID: 1150312284}
   m_Layer: 0
   m_Name: Mie (1)
   m_TagString: Untagged
@@ -33103,6 +33105,41 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1150312280}
   m_Mesh: {fileID: 8074080254679189532, guid: c783f9ea7c39ee84aaa30d731d231d7d, type: 3}
+--- !u!114 &1150312284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1150312280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16c4d5d84c069444d9bcfcb1b28d0958, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShelfInteractable
+  itemData: {fileID: 11400000, guid: 7eb325bb35f067049aa3a9db0d15f545, type: 2}
+  isAvailable: 1
+--- !u!65 &1150312285
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1150312280}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.11583844, y: 0.14160864, z: 0.033255026}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1152864066
 GameObject:
   m_ObjectHideFlags: 0
@@ -58886,6 +58923,7 @@ GameObject:
   - component: {fileID: 1968637461}
   - component: {fileID: 1968637462}
   - component: {fileID: 1968637463}
+  - component: {fileID: 1968637464}
   m_Layer: 0
   m_Name: PlayerRoot
   m_TagString: Untagged
@@ -58951,6 +58989,26 @@ MonoBehaviour:
   gravity: -9.81
   mouseSensitivity: 0.1
   verticalLookLimit: 80
+--- !u!114 &1968637464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1968637460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab5d261d35bd20646ad61bb9b333b864, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInteraction
+  playerCamera: {fileID: 961739752}
+  playerController: {fileID: 1968637463}
+  interactionDistance: 2.5
+  interactionMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  interactionPrompt: {fileID: 1539571436}
+  showDebugRay: 1
 --- !u!1 &1971612076
 GameObject:
   m_ObjectHideFlags: 0
