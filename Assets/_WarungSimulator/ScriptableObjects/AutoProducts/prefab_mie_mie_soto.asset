@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5bed6d6b8dbdff4d93bceab0f059b2f, type: 3}
+  m_Name: prefab_mie_mie_soto
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemID: prefab_mie_mie_soto
+  itemName: Mie Soto
+  description: 
+  itemIcon: {fileID: 21300000, guid: a1edd9b2f0c60374db90c82986f6f2cb, type: 3}
+  price: 2500
+  unlockedByDefault: 1

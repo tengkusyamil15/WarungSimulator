@@ -18,6 +18,9 @@ public class KulkasDoor : MonoBehaviour
     private bool isOpen = false;
     private bool isAnimating = false;
 
+    // The static interaction proxy may only be crossed after opening completes.
+    public bool IsOpenForPickup => isOpen && !isAnimating;
+
     private BoxCollider boxCollider;
 
     void Awake()

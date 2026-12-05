@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class ShelfInteractable : MonoBehaviour
@@ -29,12 +28,16 @@ public class ShelfInteractable : MonoBehaviour
         if (!CanInteract)
             return;
 
-        // Pengujian sementara sebelum Inventory System.
-        Debug.Log(
-            "[INTERACTION] Barang berhasil diambil: "
-            + itemData.itemName,
-            this
-        );
+        InventoryManager inventory = InventoryManager.Instance;
+        if (inventory == null)
+        {
+            Debug.LogError("[INTERACTION] InventoryManager belum tersedia.", this);
+            return;
+        }
+
+        // Inventory menyimpan referensi objek yang diambil.
+        if (inventory.TryAddItem(itemData, this))
+            Debug.Log("[INTERACTION] Barang berhasil diambil: " + itemData.itemName, this);
     }
 
     public void SetAvailable(bool value)

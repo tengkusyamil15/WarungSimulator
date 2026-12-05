@@ -41,6 +41,7 @@ public class FirstPersonController : MonoBehaviour
     [SerializeField] private bool isGrounded;
 
     [Header("Interaction / Raycast")]
+    [SerializeField] private bool useBuiltInInteraction = true;
     [SerializeField] private float interactDistance = 3f;
     [SerializeField] private LayerMask interactionLayer = ~0;
     [SerializeField] private Key interactKey = Key.E;
@@ -120,6 +121,7 @@ public class FirstPersonController : MonoBehaviour
     private bool originalUseGravity;
 
     public bool CanControl => canControl;
+    public bool UsesBuiltInInteraction => useBuiltInInteraction;
     public bool IsGrounded => isGrounded;
     public bool IsCrouching => isCrouching;
     public bool IsSprinting => isSprinting;
@@ -217,7 +219,18 @@ public class FirstPersonController : MonoBehaviour
         HandleGroundCheck();
         HandleMovement();
         HandleHeadBob();
-        HandleInteractionRaycast();
+        // MainScene can delegate interaction to PlayerInteraction.
+        if (useBuiltInInteraction)
+        {
+            HandleInteractionRaycast();
+        }
+        else
+        {
+            hasTarget = false;
+
+            if (heldObject != null)
+                DropObject();
+        }
     }
 
     // =====================================
