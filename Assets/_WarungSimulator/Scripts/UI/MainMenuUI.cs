@@ -96,6 +96,8 @@ public class MainMenuUI : MonoBehaviour
         SetupVolume();
         AttachButtonAudioToAllMenuButtons();
         SetupMainMenuKeyboardNavigation();
+        SetupMainMenuWindEffects();
+        SetupMainMenuAmbientWind();
         ShowMainMenu();
     }
 
@@ -175,25 +177,146 @@ public class MainMenuUI : MonoBehaviour
     {
         if (panelMainMenu == null) return;
 
-        // Kumpulkan tombol utama berurutan dari atas ke bawah: Buka Warung -> Lanjutkan -> Pengaturan -> Keluar
-        var ordered = new List<Selectable>();
+        Transform spanduk = panelMainMenu.transform.Find("MenuSpanduk");
+        Selectable btnBuka = spanduk != null ? spanduk.Find("BTN_BukaWarung")?.GetComponent<Selectable>() : null;
+        Selectable btnLanjut = spanduk != null
+            ? (spanduk.Find("BTN_Lanjutkan")?.GetComponent<Selectable>() ?? btnLanjutkan)
+            : btnLanjutkan;
+        Selectable btnAtur = spanduk != null ? spanduk.Find("BTN_Pengaturan")?.GetComponent<Selectable>() : null;
+
+        Selectable btnKeluar = panelMainMenu.transform.Find("BTN_Keluar")?.GetComponent<Selectable>();
+        if (btnKeluar == null)
+        {
+            foreach (Button b in panelMainMenu.GetComponentsInChildren<Button>(true))
+            {
+                if (b != btnBuka && b != btnLanjut && b != btnAtur)
+                {
+                    btnKeluar = b;
+                    break;
+                }
+            }
+        }
+
+        if (btnBuka != null && btnLanjut != null && btnAtur != null && btnKeluar != null)
+        {
+            SetNav(btnBuka, up: btnKeluar, down: btnLanjut, left: btnKeluar, right: btnLanjut);
+            SetNav(btnLanjut, up: btnBuka, down: btnAtur, left: btnKeluar, right: btnAtur);
+            SetNav(btnAtur, up: btnLanjut, down: btnKeluar, left: btnKeluar, right: btnKeluar);
+            SetNav(btnKeluar, up: btnAtur, down: btnBuka, left: btnAtur, right: btnAtur);
+        }
+        else
+        {
+            var ordered = new List<Selectable>();
+            AddIfValid(ordered, btnBuka);
+            AddIfValid(ordered, btnLanjut);
+            AddIfValid(ordered, btnAtur);
+            AddIfValid(ordered, btnKeluar);
+            if (ordered.Count == 0)
+            {
+                foreach (Button b in panelMainMenu.GetComponentsInChildren<Button>(true))
+                    AddIfValid(ordered, b);
+            }
+            LinkVerticalNavigation(ordered, wrapAround: true);
+        }
+
+        // Buat Bendera Keluar terlihat jelas saat dipilih lewat keyboard/mouse
+        if (btnKeluar != null)
+        {
+            ColorBlock colors = btnKeluar.colors;
+            colors.normalColor = new Color(0.84f, 0.84f, 0.84f, 1f);
+            colors.highlightedColor = new Color(1f, 0.96f, 0.82f, 1f);
+            colors.selectedColor = new Color(1f, 0.96f, 0.82f, 1f);
+            colors.colorMultiplier = 1.2f;
+            btnKeluar.colors = colors;
+
+            MenuButtonSFX sfx = btnKeluar.GetComponent<MenuButtonSFX>() ?? btnKeluar.gameObject.AddComponent<MenuButtonSFX>();
+            sfx.EnableImageScaleHover(1.10f);
+        }
+    }
+
+    private void SetupMainMenuWindEffects()
+    {
+        if (panelMainMenu == null) return;
+
         Transform spanduk = panelMainMenu.transform.Find("MenuSpanduk");
         if (spanduk != null)
         {
-            AddIfValid(ordered, spanduk.Find("BTN_BukaWarung")?.GetComponent<Selectable>());
-            AddIfValid(ordered, spanduk.Find("BTN_Lanjutkan")?.GetComponent<Selectable>() ?? btnLanjutkan);
-            AddIfValid(ordered, spanduk.Find("BTN_Pengaturan")?.GetComponent<Selectable>());
+            AttachWind(spanduk.Find("BTN_BukaWarung"), WindFlutterUI.PinMode.BothEndsPinned, 0.0f, 6.0f, 1.8f, 2.3f, 4.0f, 0.08f);
+            AttachWind(spanduk.Find("BTN_Lanjutkan"), WindFlutterUI.PinMode.BothEndsPinned, 1.7f, 6.5f, 2.0f, 2.5f, 4.2f, 0.08f);
+            AttachWind(spanduk.Find("BTN_Pengaturan"), WindFlutterUI.PinMode.BothEndsPinned, 3.3f, 6.2f, 1.9f, 2.4f, 4.1f, 0.08f);
         }
-        AddIfValid(ordered, panelMainMenu.transform.Find("BTN_Keluar")?.GetComponent<Selectable>());
 
-        // Fallback jika nama tombol berbeda
-        if (ordered.Count == 0)
+        Transform keluarTf = panelMainMenu.transform.Find("BTN_Keluar");
+        if (keluarTf == null)
         {
             foreach (Button b in panelMainMenu.GetComponentsInChildren<Button>(true))
-                AddIfValid(ordered, b);
+            {
+                if (spanduk == null || !b.transform.IsChildOf(spanduk))
+                {
+                    keluarTf = b.transform;
+                    break;
+                }
+            }
+        }
+        AttachWind(keluarTf, WindFlutterUI.PinMode.RightEdgePinned, 0.9f, 7.5f, 2.8f, 3.1f, 4.8f, 0.04f);
+    }
+
+    private void SetupMainMenuAmbientWind()
+    {
+        Canvas rootCanvas = panelMainMenu != null
+            ? panelMainMenu.GetComponentInParent<Canvas>()
+            : FindFirstObjectByType<Canvas>();
+
+        if (rootCanvas == null) return;
+
+        Transform existing = rootCanvas.transform.Find("FX_WindBreeze");
+        if (existing != null)
+        {
+            if (existing.GetComponent<WindStreaksUI>() == null)
+                existing.gameObject.AddComponent<WindStreaksUI>();
+            return;
         }
 
-        LinkVerticalNavigation(ordered, wrapAround: true);
+        var go = new GameObject("FX_WindBreeze", typeof(RectTransform), typeof(CanvasRenderer), typeof(WindStreaksUI));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(rootCanvas.transform, false);
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        rt.localScale = Vector3.one;
+
+        // Taruh tepat di depan IMG_Background dan di belakang Panel_MainMenu serta popup
+        if (panelMainMenu != null && panelMainMenu.transform.parent == rootCanvas.transform)
+            rt.SetSiblingIndex(panelMainMenu.transform.GetSiblingIndex());
+        else
+            rt.SetAsFirstSibling();
+    }
+
+    private static void AttachWind(
+        Transform target,
+        WindFlutterUI.PinMode mode,
+        float phase,
+        float ampY,
+        float ampX,
+        float speed,
+        float frequency,
+        float pinPadding)
+    {
+        if (target == null || target.GetComponent<Graphic>() == null) return;
+        WindFlutterUI wind = target.GetComponent<WindFlutterUI>() ?? target.gameObject.AddComponent<WindFlutterUI>();
+        wind.Configure(mode, phase, ampY, ampX, speed, frequency, pinPadding);
+    }
+
+    private static void SetNav(Selectable item, Selectable up, Selectable down, Selectable left, Selectable right)
+    {
+        Navigation nav = item.navigation;
+        nav.mode = Navigation.Mode.Explicit;
+        nav.selectOnUp = up;
+        nav.selectOnDown = down;
+        nav.selectOnLeft = left;
+        nav.selectOnRight = right;
+        item.navigation = nav;
     }
 
     private static void AddIfValid(List<Selectable> list, Selectable item)

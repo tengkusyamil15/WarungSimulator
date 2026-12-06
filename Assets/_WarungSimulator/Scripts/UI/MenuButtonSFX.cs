@@ -22,6 +22,10 @@ public class MenuButtonSFX : MonoBehaviour,
     [SerializeField, Min(1f)] private float hoverScale = 1.14f;
     [SerializeField, Min(1f)] private float animSpeed = 14f;
 
+    [Header("Image Scale Hover (opsional untuk tombol sprite tanpa SpriteSwap)")]
+    [SerializeField] private bool enableScaleHover = false;
+    [SerializeField, Min(1f)] private float imageHoverScale = 1.09f;
+
     private Selectable selectable;
     private Image buttonImage;
     private TMP_Text labelText;
@@ -75,17 +79,26 @@ public class MenuButtonSFX : MonoBehaviour,
         ApplyImmediate(isPointerOver || isSelected);
     }
 
+    public void EnableImageScaleHover(float scale = 1.09f)
+    {
+        EnsureInitialized();
+        enableScaleHover = true;
+        imageHoverScale = Mathf.Max(1f, scale);
+        ApplyImmediate(isPointerOver || isSelected);
+    }
+
     private void Update()
     {
-        if (!useTextEffect) return;
+        if (!useTextEffect && !enableScaleHover) return;
 
         bool interactable = selectable == null || selectable.IsInteractable();
         bool highlighted = interactable && (isPointerOver || isSelected);
 
-        Vector3 targetScale = highlighted ? baseScale * hoverScale : baseScale;
+        float scaleFactor = useTextEffect ? hoverScale : imageHoverScale;
+        Vector3 targetScale = highlighted ? baseScale * scaleFactor : baseScale;
         transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.unscaledDeltaTime * animSpeed);
 
-        if (labelText != null)
+        if (useTextEffect && labelText != null)
         {
             Color targetColor = highlighted ? hoverTextColor : normalTextColor;
             labelText.color = Color.Lerp(labelText.color, targetColor, Time.unscaledDeltaTime * animSpeed);
@@ -98,6 +111,9 @@ public class MenuButtonSFX : MonoBehaviour,
             return;
 
         isPointerOver = true;
+
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != gameObject)
+            EventSystem.current.SetSelectedGameObject(gameObject);
 
         if (AudioManager.Instance != null)
             AudioManager.Instance.PlayButtonHover();
@@ -145,9 +161,10 @@ public class MenuButtonSFX : MonoBehaviour,
 
     private void ApplyImmediate(bool highlighted)
     {
-        if (!useTextEffect) return;
-        transform.localScale = highlighted ? baseScale * hoverScale : baseScale;
-        if (labelText != null)
+        if (!useTextEffect && !enableScaleHover) return;
+        float scaleFactor = useTextEffect ? hoverScale : imageHoverScale;
+        transform.localScale = highlighted ? baseScale * scaleFactor : baseScale;
+        if (useTextEffect && labelText != null)
             labelText.color = highlighted ? hoverTextColor : normalTextColor;
     }
 }
