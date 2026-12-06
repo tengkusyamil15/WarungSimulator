@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Mie Goreng Cabe Ijo
   description: 
   itemIcon: {fileID: 21300000, guid: 8920baaa161ee7b41a38f9ed95d4f2ab, type: 3}
-  price: 2500
+  price: 3000
   unlockedByDefault: 1

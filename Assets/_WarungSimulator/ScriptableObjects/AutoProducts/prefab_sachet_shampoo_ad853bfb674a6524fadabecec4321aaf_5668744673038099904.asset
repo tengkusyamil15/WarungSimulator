@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Shampoo - ShampooSachet3
   description: 
   itemIcon: {fileID: 21300000, guid: 93635d86cbf23de4fb8c807f31cbc1a0, type: 3}
-  price: 3000
+  price: 2000
   unlockedByDefault: 1

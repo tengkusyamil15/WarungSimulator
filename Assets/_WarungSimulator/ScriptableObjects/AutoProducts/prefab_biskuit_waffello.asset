@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Waffello
   description: 
   itemIcon: {fileID: 21300000, guid: e5ebbc194f8df28439bd392ebea9dbb0, type: 3}
-  price: 3000
+  price: 5000
   unlockedByDefault: 1

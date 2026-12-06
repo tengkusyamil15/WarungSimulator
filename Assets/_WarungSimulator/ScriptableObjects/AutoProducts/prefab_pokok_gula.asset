@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Gula
   description: 
   itemIcon: {fileID: 21300000, guid: 8b9cf17e9f29459419020167aba8a158, type: 3}
-  price: 3000
+  price: 25000
   unlockedByDefault: 1

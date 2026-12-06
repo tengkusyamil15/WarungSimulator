@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Tissue
   description: 
   itemIcon: {fileID: 21300000, guid: fa2365a1c7973d043a74343c56350700, type: 3}
-  price: 3000
+  price: 10000
   unlockedByDefault: 1

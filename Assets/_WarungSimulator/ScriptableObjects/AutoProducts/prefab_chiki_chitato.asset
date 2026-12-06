@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Chitato
   description: 
   itemIcon: {fileID: 21300000, guid: 81b5e0bae70d0df4ba1782c7d7cf2e83, type: 3}
-  price: 3000
+  price: 2500
   unlockedByDefault: 1

@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Ring
   description: 
   itemIcon: {fileID: 21300000, guid: 4f674106400a83c46a0f08c25d973d1c, type: 3}
-  price: 3000
+  price: 2500
   unlockedByDefault: 1

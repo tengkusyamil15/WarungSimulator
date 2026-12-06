@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Mie Ayam Spesial
   description: 
   itemIcon: {fileID: 21300000, guid: e8dce6353853dc9459aa20643df2bcbd, type: 3}
-  price: 2500
+  price: 3000
   unlockedByDefault: 1

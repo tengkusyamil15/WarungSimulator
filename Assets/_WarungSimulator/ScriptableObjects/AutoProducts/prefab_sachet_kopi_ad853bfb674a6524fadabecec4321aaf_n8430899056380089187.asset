@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Kopi - Kopi Sachet
   description: 
   itemIcon: {fileID: 21300000, guid: 9859b6c446327fa4f80bb71a30aada9e, type: 3}
-  price: 3000
+  price: 2500
   unlockedByDefault: 1

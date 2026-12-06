@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Sosis Pedas
   description: 
   itemIcon: {fileID: 21300000, guid: f0498de13f8b1d747905c89a1425526c, type: 3}
-  price: 3000
-  unlockedByDefault: 1
+  price: 28000
+  unlockedByDefault: 0

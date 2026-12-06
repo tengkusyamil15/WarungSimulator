@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Royco - Royco3
   description: 
   itemIcon: {fileID: 21300000, guid: fbecb8e13dcc7a34abb19e9d9cc87d3a, type: 3}
-  price: 3000
+  price: 1000
   unlockedByDefault: 1

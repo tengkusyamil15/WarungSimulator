@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Mie Ayam Geprek
   description: 
   itemIcon: {fileID: 21300000, guid: 5d517abe3b4308a4d8e87f15f4503bb8, type: 3}
-  price: 2500
+  price: 3000
   unlockedByDefault: 1

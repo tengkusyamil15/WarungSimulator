@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Mie Goreng Rendang
   description: 
   itemIcon: {fileID: 21300000, guid: c45dbb67b49ad7544a729bcd95632265, type: 3}
-  price: 2500
+  price: 3000
   unlockedByDefault: 1

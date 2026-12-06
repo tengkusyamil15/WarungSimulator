@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Pop Ice - PopIce3
   description: 
   itemIcon: {fileID: 21300000, guid: a21a57fc739947a44bc009b382bed62f, type: 3}
-  price: 3000
+  price: 2500
   unlockedByDefault: 1

@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Popok
   description: 
   itemIcon: {fileID: 21300000, guid: c96cc8f03c86f3b4193227d04649e8e1, type: 3}
-  price: 3000
-  unlockedByDefault: 1
+  price: 50000
+  unlockedByDefault: 0

@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Sosis OtakOtak
   description: 
   itemIcon: {fileID: 21300000, guid: 3573a6a2b46985647a58a13373714429, type: 3}
-  price: 3000
-  unlockedByDefault: 1
+  price: 28000
+  unlockedByDefault: 0

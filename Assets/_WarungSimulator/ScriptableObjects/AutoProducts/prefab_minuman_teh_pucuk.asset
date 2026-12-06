@@ -17,4 +17,4 @@ MonoBehaviour:
   description: 
   itemIcon: {fileID: 21300000, guid: b5b3935b889d62c408f83657b37f2a15, type: 3}
   price: 3000
-  unlockedByDefault: 1
+  unlockedByDefault: 0

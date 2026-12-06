@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Galon
   description: 
   itemIcon: {fileID: 21300000, guid: 5d6fb458d15ffe14dbe469deb6a09e17, type: 3}
-  price: 3000
+  price: 21000
   unlockedByDefault: 1

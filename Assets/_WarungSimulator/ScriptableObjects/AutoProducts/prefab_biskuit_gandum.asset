@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Gandum
   description: 
   itemIcon: {fileID: 21300000, guid: 0b23f443d856ebe4fb8a40aa0ae10ced, type: 3}
-  price: 3000
+  price: 5000
   unlockedByDefault: 1

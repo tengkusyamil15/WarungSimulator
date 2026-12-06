@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Susu Sachet - Susu Sachet 3
   description: 
   itemIcon: {fileID: 21300000, guid: 65163986c7646d9478dcfc1deb4307c8, type: 3}
-  price: 3000
+  price: 2500
   unlockedByDefault: 1

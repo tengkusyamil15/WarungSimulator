@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Detergen
   description: 
   itemIcon: {fileID: 21300000, guid: 64140c5323ab95240bd7ffe07f660e9c, type: 3}
-  price: 3000
-  unlockedByDefault: 1
+  price: 33000
+  unlockedByDefault: 0

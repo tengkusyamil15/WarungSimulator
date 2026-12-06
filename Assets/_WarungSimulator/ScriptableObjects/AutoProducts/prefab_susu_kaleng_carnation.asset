@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Carnation
   description: 
   itemIcon: {fileID: 21300000, guid: e010c08143d680b4e9937167665f46bf, type: 3}
-  price: 3000
+  price: 11000
   unlockedByDefault: 1

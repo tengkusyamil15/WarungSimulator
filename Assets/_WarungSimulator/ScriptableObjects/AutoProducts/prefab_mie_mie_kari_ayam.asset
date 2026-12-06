@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Mie Kari Ayam
   description: 
   itemIcon: {fileID: 21300000, guid: 05287d26940223549b06f23fb766a4b5, type: 3}
-  price: 2500
+  price: 3000
   unlockedByDefault: 1

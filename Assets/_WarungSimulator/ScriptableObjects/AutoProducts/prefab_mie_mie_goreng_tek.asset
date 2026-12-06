@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Mie Goreng Tek
   description: 
   itemIcon: {fileID: 21300000, guid: 22d6c2c087f4a004a9da07505016adee, type: 3}
-  price: 2500
-  unlockedByDefault: 1
+  price: 25000
+  unlockedByDefault: 0

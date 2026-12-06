@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Taro
   description: 
   itemIcon: {fileID: 21300000, guid: acf1ef3fa59cacc44932921273867290, type: 3}
-  price: 3000
+  price: 2500
   unlockedByDefault: 1

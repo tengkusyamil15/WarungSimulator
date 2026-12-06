@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Sosis Sapi
   description: 
   itemIcon: {fileID: 21300000, guid: 832849747246fd647b4ae7f3db356909, type: 3}
-  price: 3000
+  price: 24000
   unlockedByDefault: 1

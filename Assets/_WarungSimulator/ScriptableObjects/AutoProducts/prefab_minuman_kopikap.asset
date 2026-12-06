@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Kopikap
   description: 
   itemIcon: {fileID: 21300000, guid: 6ee5d9d41eec3954b8223d387ecb81e1, type: 3}
-  price: 3000
+  price: 1500
   unlockedByDefault: 1

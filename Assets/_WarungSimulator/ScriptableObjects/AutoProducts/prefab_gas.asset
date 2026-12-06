@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Gas
   description: 
   itemIcon: {fileID: 21300000, guid: 3a04546ead736b24ea06b764bdaaca8b, type: 3}
-  price: 3000
+  price: 24000
   unlockedByDefault: 1

@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Indomilk
   description: 
   itemIcon: {fileID: 21300000, guid: 11189a46e4e173d41a93f469486436c5, type: 3}
-  price: 3000
+  price: 12000
   unlockedByDefault: 1

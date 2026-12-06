@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Pop Mie
   description: 
   itemIcon: {fileID: 21300000, guid: ca2b44680085eff4181c2cdd46d2a3a2, type: 3}
-  price: 3000
+  price: 5000
   unlockedByDefault: 1

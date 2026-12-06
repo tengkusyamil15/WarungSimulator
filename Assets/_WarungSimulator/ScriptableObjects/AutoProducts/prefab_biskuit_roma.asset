@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Roma
   description: 
   itemIcon: {fileID: 21300000, guid: 3a009d57c0bd01f41a65ebb284ea2238, type: 3}
-  price: 3000
+  price: 8000
   unlockedByDefault: 1

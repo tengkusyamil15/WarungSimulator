@@ -16,5 +16,5 @@ MonoBehaviour:
   itemName: Frisian Flag
   description: 
   itemIcon: {fileID: 21300000, guid: 0d61298df90246f49bc939576704c03f, type: 3}
-  price: 3000
+  price: 12000
   unlockedByDefault: 1
