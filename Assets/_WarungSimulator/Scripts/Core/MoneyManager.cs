@@ -18,9 +18,6 @@ public class MoneyManager : MonoBehaviour
     [SerializeField] private bool animateCounter = true;
     [SerializeField, Min(1f)] private float counterSpeed = 4f;
 
-    [Header("Simpan Data")]
-    [SerializeField] private bool saveProgress = false;
-    [SerializeField] private string saveKey = "WarungSimulator_Money";
 
     private static readonly CultureInfo Indo = new CultureInfo("id-ID");
 
@@ -41,7 +38,7 @@ public class MoneyManager : MonoBehaviour
         }
         Instance = this;
 
-        Money = saveProgress ? PlayerPrefs.GetInt(saveKey, startingMoney) : startingMoney;
+        Money = WarungSaveData.HasSaveData() ? WarungSaveData.GetSavedMoney() : startingMoney;
         displayedMoney = Money;
         RefreshText(Money);
     }
@@ -91,11 +88,8 @@ public class MoneyManager : MonoBehaviour
 
     private void Changed(int delta)
     {
-        if (saveProgress)
-        {
-            PlayerPrefs.SetInt(saveKey, Money);
-            PlayerPrefs.Save();
-        }
+        if (WarungSaveData.HasSaveData())
+            WarungSaveData.SaveMoney(Money);
         if (!animateCounter) { displayedMoney = Money; RefreshText(Money); }
         Debug.Log("[MONEY] " + (delta >= 0 ? "+" : "") + delta + " => " + Money, this);
         OnMoneyChanged?.Invoke(Money, delta);
