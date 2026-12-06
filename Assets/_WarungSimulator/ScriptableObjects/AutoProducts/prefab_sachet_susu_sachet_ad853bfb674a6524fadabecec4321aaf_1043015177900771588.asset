@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: prefab_sachet_susu_sachet_ad853bfb674a6524fadabecec4321aaf_1043015177900771588
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: prefab_sachet_susu_sachet_ad853bfb674a6524fadabecec4321aaf_1043015177900771588
-  itemName: Susu Sachet - Susu Sachet
+  itemName: Susu Indomilk Sachet
   description: 
   itemIcon: {fileID: 21300000, guid: 31a3a5ab69902e745ac7d2507b639861, type: 3}
   price: 2500

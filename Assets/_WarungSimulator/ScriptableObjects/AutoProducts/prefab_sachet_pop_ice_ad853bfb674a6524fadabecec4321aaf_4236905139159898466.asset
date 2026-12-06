@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: prefab_sachet_pop_ice_ad853bfb674a6524fadabecec4321aaf_4236905139159898466
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: prefab_sachet_pop_ice_ad853bfb674a6524fadabecec4321aaf_4236905139159898466
-  itemName: Pop Ice - PopIce
+  itemName: Pop Ice Mango
   description: 
   itemIcon: {fileID: 21300000, guid: 874bee818cb18a442b86152b1d57323d, type: 3}
   price: 2500

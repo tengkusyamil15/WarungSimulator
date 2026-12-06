@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: prefab_sachet_kopi_ad853bfb674a6524fadabecec4321aaf_n8430899056380089187
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: prefab_sachet_kopi_ad853bfb674a6524fadabecec4321aaf_n8430899056380089187
-  itemName: Kopi - Kopi Sachet
+  itemName: Kopi Kapal Api
   description: 
   itemIcon: {fileID: 21300000, guid: 9859b6c446327fa4f80bb71a30aada9e, type: 3}
   price: 2500

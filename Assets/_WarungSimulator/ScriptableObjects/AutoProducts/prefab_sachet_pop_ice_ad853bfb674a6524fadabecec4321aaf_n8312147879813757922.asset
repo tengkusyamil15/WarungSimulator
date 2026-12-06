@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: prefab_sachet_pop_ice_ad853bfb674a6524fadabecec4321aaf_n8312147879813757922
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: prefab_sachet_pop_ice_ad853bfb674a6524fadabecec4321aaf_n8312147879813757922
-  itemName: Pop Ice - PopIce2
+  itemName: Pop Ice Strawberry
   description: 
   itemIcon: {fileID: 21300000, guid: f25b6957bec25314184bf6d9607b6130, type: 3}
   price: 2500

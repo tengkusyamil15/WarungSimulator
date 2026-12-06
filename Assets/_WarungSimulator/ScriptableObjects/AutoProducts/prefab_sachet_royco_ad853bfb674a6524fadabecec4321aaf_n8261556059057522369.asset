@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: prefab_sachet_royco_ad853bfb674a6524fadabecec4321aaf_n8261556059057522369
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: prefab_sachet_royco_ad853bfb674a6524fadabecec4321aaf_n8261556059057522369
-  itemName: Royco - Royco2
+  itemName: 'Royco Ayam '
   description: 
   itemIcon: {fileID: 21300000, guid: 355d0100a358fb345a0275aef45c0a1b, type: 3}
   price: 1000

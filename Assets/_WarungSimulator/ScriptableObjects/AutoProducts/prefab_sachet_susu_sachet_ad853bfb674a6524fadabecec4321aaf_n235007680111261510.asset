@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: prefab_sachet_susu_sachet_ad853bfb674a6524fadabecec4321aaf_n235007680111261510
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: prefab_sachet_susu_sachet_ad853bfb674a6524fadabecec4321aaf_n235007680111261510
-  itemName: Susu Sachet - Susu Sachet2
+  itemName: Susu Frisian Original Sachet
   description: 
   itemIcon: {fileID: 21300000, guid: 85064fe35bd60734d97e78c7eb619473, type: 3}
   price: 2500
