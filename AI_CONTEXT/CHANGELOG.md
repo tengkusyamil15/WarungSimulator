@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-06 — MainMenu: Text Hover Keluar & Navigasi Keyboard Up/Down
+- **Modified** `Assets/_WarungSimulator/Scripts/UI/MenuButtonSFX.cs` — tambah efek hover tulisan (skala + warna teks) untuk tombol transparan serta dukungan `OnSelect`, `OnDeselect`, `OnSubmit` untuk keyboard.
+- **Modified** `Assets/_WarungSimulator/Scripts/UI/MainMenuUI.cs` — tambah navigasi keyboard `Up`/`Down` eksplisit pada `Panel_MainMenu` & `Pengaturan`, auto-select tombol pertama tiap panel, lock `CanvasGroup` pada `Panel_MainMenu` saat popup aktif, dan mode tombol teks transparan pada `BTN_ExitYa` & `BTN_ExitTidak`.
+- **Modified** `Assets/_WarungSimulator/Scripts/Editor/WarungMainMenuPopupEditor.cs` — pertahankan font TMP custom user di `Panel_ExitConfirm` dan gunakan tombol teks transparan untuk `Ya` & `Tidak`.
+
 ## 2026-12-06 — MainMenu: Fix Pengaturan + Lanjutkan, Keluar, Audio Menu
 - **Modified** `Assets/_WarungSimulator/Scripts/audio/audiomanager.cs` — sinkronisasi `MusicVolume` & `SFXVolume` lewat `PlayerPrefs` dan pemanggilan `PreloadSFX()`.
 - **Added** `Assets/_WarungSimulator/Scripts/UI/MenuButtonSFX.cs` — trigger `PlayButtonHover()` & `PlayButtonClick()` otomatis untuk Button UI.

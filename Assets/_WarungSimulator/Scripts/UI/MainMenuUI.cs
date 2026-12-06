@@ -1,7 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -56,6 +58,7 @@ public class MainMenuUI : MonoBehaviour
     private Button tutorialPrevious;
     private TMP_Text tutorialTitle;
     private TMP_Text tutorialDescription;
+    private CanvasGroup mainMenuCanvasGroup;
     private int tutorialPage;
 
     private Coroutine loadingRoutine;
@@ -83,18 +86,24 @@ public class MainMenuUI : MonoBehaviour
     {
         AudioListener.volume = 1f;
 
+        if (panelMainMenu != null)
+            mainMenuCanvasGroup = panelMainMenu.GetComponent<CanvasGroup>() ?? panelMainMenu.AddComponent<CanvasGroup>();
+
         SetupBukaWarungPopup();
         SetupLanjutkanPopup();
         SetupExitConfirmPopup();
         SetupTutorial();
         SetupVolume();
         AttachButtonAudioToAllMenuButtons();
+        SetupMainMenuKeyboardNavigation();
         ShowMainMenu();
     }
 
     private void Update()
     {
         if (loadingRoutine != null) return;
+
+        HandleKeyboardSelectionRecovery();
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame) return;
@@ -113,6 +122,128 @@ public class MainMenuUI : MonoBehaviour
             BackFromTutorial();
         else if (panelStartOptions != null && panelStartOptions.activeSelf)
             ShowMainMenu();
+    }
+
+    private void HandleKeyboardSelectionRecovery()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null) return;
+
+        bool navPressed =
+            keyboard.upArrowKey.wasPressedThisFrame ||
+            keyboard.downArrowKey.wasPressedThisFrame ||
+            keyboard.leftArrowKey.wasPressedThisFrame ||
+            keyboard.rightArrowKey.wasPressedThisFrame;
+
+        if (!navPressed) return;
+
+        EventSystem es = EventSystem.current;
+        if (es == null) return;
+
+        GameObject activePanel = GetTopActivePanel();
+        if (activePanel == null) return;
+
+        GameObject current = es.currentSelectedGameObject;
+        if (current == null || !current.activeInHierarchy || !current.transform.IsChildOf(activePanel.transform))
+        {
+            SelectFirstInteractableIn(activePanel);
+            return;
+        }
+
+        // Memudahkan keluar dari Input_NamaWarung menggunakan DownArrow
+        if (inputNamaWarung != null && current == inputNamaWarung.gameObject &&
+            keyboard.downArrowKey.wasPressedThisFrame && btnKonfirmasiBukaWarung != null)
+        {
+            es.SetSelectedGameObject(btnKonfirmasiBukaWarung.gameObject);
+        }
+    }
+
+    private GameObject GetTopActivePanel()
+    {
+        if (panelOverwriteConfirm != null && panelOverwriteConfirm.activeInHierarchy) return panelOverwriteConfirm;
+        if (panelExitConfirm != null && panelExitConfirm.activeInHierarchy) return panelExitConfirm;
+        if (panelLanjutkan != null && panelLanjutkan.activeInHierarchy) return panelLanjutkan;
+        if (panelBukaWarung != null && panelBukaWarung.activeInHierarchy) return panelBukaWarung;
+        if (panelSettings != null && panelSettings.activeInHierarchy) return panelSettings;
+        if (panelTutorial != null && panelTutorial.activeInHierarchy) return panelTutorial;
+        if (panelStartOptions != null && panelStartOptions.activeInHierarchy) return panelStartOptions;
+        if (panelMainMenu != null && panelMainMenu.activeInHierarchy) return panelMainMenu;
+        return null;
+    }
+
+    private void SetupMainMenuKeyboardNavigation()
+    {
+        if (panelMainMenu == null) return;
+
+        // Kumpulkan tombol utama berurutan dari atas ke bawah: Buka Warung -> Lanjutkan -> Pengaturan -> Keluar
+        var ordered = new List<Selectable>();
+        Transform spanduk = panelMainMenu.transform.Find("MenuSpanduk");
+        if (spanduk != null)
+        {
+            AddIfValid(ordered, spanduk.Find("BTN_BukaWarung")?.GetComponent<Selectable>());
+            AddIfValid(ordered, spanduk.Find("BTN_Lanjutkan")?.GetComponent<Selectable>() ?? btnLanjutkan);
+            AddIfValid(ordered, spanduk.Find("BTN_Pengaturan")?.GetComponent<Selectable>());
+        }
+        AddIfValid(ordered, panelMainMenu.transform.Find("BTN_Keluar")?.GetComponent<Selectable>());
+
+        // Fallback jika nama tombol berbeda
+        if (ordered.Count == 0)
+        {
+            foreach (Button b in panelMainMenu.GetComponentsInChildren<Button>(true))
+                AddIfValid(ordered, b);
+        }
+
+        LinkVerticalNavigation(ordered, wrapAround: true);
+    }
+
+    private static void AddIfValid(List<Selectable> list, Selectable item)
+    {
+        if (item != null && !list.Contains(item))
+            list.Add(item);
+    }
+
+    private static void LinkVerticalNavigation(List<Selectable> items, bool wrapAround)
+    {
+        if (items == null || items.Count == 0) return;
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            Selectable s = items[i];
+            Navigation nav = s.navigation;
+            nav.mode = Navigation.Mode.Explicit;
+            nav.selectOnUp = i > 0 ? items[i - 1] : (wrapAround ? items[items.Count - 1] : null);
+            nav.selectOnDown = i < items.Count - 1 ? items[i + 1] : (wrapAround ? items[0] : null);
+            nav.selectOnLeft = null;
+            nav.selectOnRight = null;
+            s.navigation = nav;
+        }
+    }
+
+    private void SelectFirstInteractableIn(GameObject panel)
+    {
+        if (panel == null || EventSystem.current == null) return;
+
+        Selectable target = null;
+        if (panel == panelExitConfirm && btnExitNo != null && btnExitNo.IsInteractable())
+            target = btnExitNo;
+        else if (panel == panelBukaWarung && inputNamaWarung != null && inputNamaWarung.IsInteractable())
+            target = inputNamaWarung;
+        else if (panel == panelSettings && sliderMusicVolume != null && sliderMusicVolume.IsInteractable())
+            target = sliderMusicVolume;
+        else
+        {
+            foreach (Selectable s in panel.GetComponentsInChildren<Selectable>(true))
+            {
+                if (s != null && s.gameObject.activeInHierarchy && s.IsActive() && s.IsInteractable())
+                {
+                    target = s;
+                    break;
+                }
+            }
+        }
+
+        if (target != null)
+            EventSystem.current.SetSelectedGameObject(target.gameObject);
     }
 
     private void AttachButtonAudioToAllMenuButtons()
@@ -182,6 +313,14 @@ public class MainMenuUI : MonoBehaviour
             sliderSFXVolume.SetValueWithoutNotify(initialSFX);
             sliderSFXVolume.onValueChanged.AddListener(SetSFXVolume);
         }
+
+        // Navigasi Up/Down eksplisit di Pengaturan: Slider_Music <-> Slider_SFX <-> BTN_Back
+        Button settingsBack = panelSettings.GetComponentInChildren<Button>(true);
+        var settingsControls = new List<Selectable>();
+        AddIfValid(settingsControls, sliderMusicVolume);
+        AddIfValid(settingsControls, sliderSFXVolume);
+        AddIfValid(settingsControls, settingsBack);
+        LinkVerticalNavigation(settingsControls, wrapAround: true);
     }
 
     private static Slider FindSliderByName(Slider[] sliders, string targetName)
@@ -286,11 +425,45 @@ public class MainMenuUI : MonoBehaviour
 
     private void SetupExitConfirmPopup()
     {
+        ConfigureTextOnlyButton(btnExitYes, new Color(0.12f, 0.10f, 0.08f, 1f));
+        ConfigureTextOnlyButton(btnExitNo, new Color(0.12f, 0.10f, 0.08f, 1f));
+
         if (btnExitYes != null)
             btnExitYes.onClick.AddListener(ExecuteQuitGame);
 
         if (btnExitNo != null)
             btnExitNo.onClick.AddListener(ShowMainMenu);
+
+        // Up/Down & Left/Right bekerja antara Ya dan Tidak
+        if (btnExitYes != null && btnExitNo != null)
+        {
+            Navigation yesNav = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = btnExitNo, selectOnDown = btnExitNo, selectOnLeft = btnExitNo, selectOnUp = btnExitNo };
+            Navigation noNav = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = btnExitYes, selectOnUp = btnExitYes, selectOnRight = btnExitYes, selectOnDown = btnExitYes };
+            btnExitYes.navigation = yesNav;
+            btnExitNo.navigation = noNav;
+        }
+    }
+
+    private static void ConfigureTextOnlyButton(Button btn, Color normalTextColor)
+    {
+        if (btn == null) return;
+
+        Image img = btn.GetComponent<Image>();
+        if (img != null)
+        {
+            img.color = new Color(1f, 1f, 1f, 0f);
+            img.raycastTarget = true;
+        }
+
+        TMP_Text label = btn.GetComponentInChildren<TMP_Text>(true);
+        if (label != null)
+        {
+            label.color = normalTextColor;
+            label.raycastTarget = false;
+        }
+
+        MenuButtonSFX sfx = btn.GetComponent<MenuButtonSFX>() ?? btn.gameObject.AddComponent<MenuButtonSFX>();
+        sfx.RefreshVisualSetup(true);
     }
 
     private void OnWarungNameChanged(string _)
@@ -328,6 +501,7 @@ public class MainMenuUI : MonoBehaviour
         if (WarungSaveData.HasSaveData() && panelOverwriteConfirm != null)
         {
             panelOverwriteConfirm.SetActive(true);
+            SelectFirstInteractableIn(panelOverwriteConfirm);
             return;
         }
 
@@ -357,6 +531,8 @@ public class MainMenuUI : MonoBehaviour
     {
         if (panelOverwriteConfirm != null)
             panelOverwriteConfirm.SetActive(false);
+
+        SelectFirstInteractableIn(panelBukaWarung);
     }
 
     private void ProceedWithNewWarung(string warungName)
@@ -407,7 +583,15 @@ public class MainMenuUI : MonoBehaviour
             (keepMainMenuVisible && activePanel != panelLoading);
 
         if (panelMainMenu != null)
+        {
             panelMainMenu.SetActive(showMainMenu);
+            if (mainMenuCanvasGroup != null)
+            {
+                bool mainMenuFocused = activePanel == panelMainMenu;
+                mainMenuCanvasGroup.interactable = mainMenuFocused;
+                mainMenuCanvasGroup.blocksRaycasts = mainMenuFocused;
+            }
+        }
 
         if (panelBukaWarung != null)
             panelBukaWarung.SetActive(panelBukaWarung == activePanel);
@@ -432,6 +616,9 @@ public class MainMenuUI : MonoBehaviour
 
         if (panelLoading != null)
             panelLoading.SetActive(panelLoading == activePanel);
+
+        if (activePanel != null && activePanel != panelLoading)
+            SelectFirstInteractableIn(activePanel);
     }
 
     // MENU UTAMA

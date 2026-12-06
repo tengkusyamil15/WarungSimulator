@@ -310,18 +310,19 @@ public static class WarungMainMenuPopupEditor
 
         GameObject titleGo = FindOrCreateUIObject("TXT_ExitQuestion", boardRt);
         EnsureRect(titleGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0f, -45f), new Vector2(540f, 90f));
+            new Vector2(0f, 35f), new Vector2(540f, 90f));
         TextMeshProUGUI titleTmp = EnsureComponent<TextMeshProUGUI>(titleGo);
-        ConfigureTmp(titleTmp, "Yakin Keluar?", 46f, new Color(0.12f, 0.10f, 0.08f, 1f),
-            TextAlignmentOptions.Center, sharedFont, FontStyles.Bold);
+        TMP_FontAsset questionFont = titleTmp.font != null ? titleTmp.font : sharedFont;
+        ConfigureTmp(titleTmp, "Yakin Keluar?", 48f, new Color(0.12f, 0.10f, 0.08f, 1f),
+            TextAlignmentOptions.Center, questionFont, FontStyles.Bold);
 
-        Button btnYes = EnsureStyledButton(
-            "BTN_ExitYa", boardRt, new Vector2(-140f, -170f), new Vector2(180f, 64f),
-            "Ya", new Color(0.72f, 0.20f, 0.16f, 1f), sharedFont);
+        Button btnYes = EnsureTextOnlyButton(
+            "BTN_ExitYa", boardRt, new Vector2(-140f, -125f), new Vector2(180f, 74f),
+            "Ya", 42f, new Color(0.12f, 0.10f, 0.08f, 1f), sharedFont);
 
-        Button btnNo = EnsureStyledButton(
-            "BTN_ExitTidak", boardRt, new Vector2(140f, -170f), new Vector2(180f, 64f),
-            "Tidak", new Color(0.24f, 0.45f, 0.26f, 1f), sharedFont);
+        Button btnNo = EnsureTextOnlyButton(
+            "BTN_ExitTidak", boardRt, new Vector2(140f, -125f), new Vector2(210f, 74f),
+            "Tidak", 42f, new Color(0.12f, 0.10f, 0.08f, 1f), sharedFont);
 
         panelGo.SetActive(false);
 
@@ -720,6 +721,41 @@ public static class WarungMainMenuPopupEditor
         tmp.alignment = alignment;
         tmp.fontStyle = style;
         tmp.raycastTarget = false;
+    }
+
+    private static Button EnsureTextOnlyButton(
+        string name,
+        Transform parent,
+        Vector2 anchoredPos,
+        Vector2 size,
+        string label,
+        float fontSize,
+        Color textColor,
+        TMP_FontAsset fallbackFont)
+    {
+        GameObject go = FindOrCreateUIObject(name, parent);
+        RectTransform rt = EnsureRect(go, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), anchoredPos, size);
+        Image img = EnsureComponent<Image>(go);
+        Undo.RecordObject(img, "Configure text-only button hit area");
+        img.sprite = null;
+        img.color = new Color(1f, 1f, 1f, 0f);
+        img.raycastTarget = true;
+
+        Button btn = EnsureComponent<Button>(go);
+        Undo.RecordObject(btn, "Configure text-only button");
+        btn.targetGraphic = img;
+        btn.transition = Selectable.Transition.None;
+
+        GameObject labelGo = FindOrCreateUIObject("Text (TMP)", rt);
+        EnsureStretchFull(labelGo, 4f, 4f, 2f, 2f);
+        TextMeshProUGUI tmp = EnsureComponent<TextMeshProUGUI>(labelGo);
+        TMP_FontAsset fontToUse = tmp.font != null ? tmp.font : fallbackFont;
+        ConfigureTmp(tmp, label, fontSize, textColor, TextAlignmentOptions.Center, fontToUse, FontStyles.Bold);
+
+        MenuButtonSFX sfx = EnsureComponent<MenuButtonSFX>(go);
+        sfx.RefreshVisualSetup(true);
+
+        return btn;
     }
 
     private static Button EnsureStyledButton(
