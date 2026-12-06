@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: prefab_sachet_kopi_ad853bfb674a6524fadabecec4321aaf_8223263561146567048
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: prefab_sachet_kopi_ad853bfb674a6524fadabecec4321aaf_8223263561146567048
-  itemName: Kopi - Kopi Sachet3
+  itemName: Kopi GoodDay
   description: 
   itemIcon: {fileID: 21300000, guid: 391bbc45f16d4b141a2ec83e6ee22e23, type: 3}
   price: 2500

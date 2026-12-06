@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: prefab_sachet_royco_ad853bfb674a6524fadabecec4321aaf_n8451192858876676093
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: prefab_sachet_royco_ad853bfb674a6524fadabecec4321aaf_n8451192858876676093
-  itemName: Royco - Royco
+  itemName: Royco Kaldu Ayam
   description: 
   itemIcon: {fileID: 21300000, guid: cb8590ce8d759c34ca246f42153990e2, type: 3}
   price: 1000

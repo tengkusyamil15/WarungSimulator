@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: prefab_sachet_royco_ad853bfb674a6524fadabecec4321aaf_8830143382545642817
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: prefab_sachet_royco_ad853bfb674a6524fadabecec4321aaf_8830143382545642817
-  itemName: Royco - Royco3
+  itemName: Royco Sapi
   description: 
   itemIcon: {fileID: 21300000, guid: fbecb8e13dcc7a34abb19e9d9cc87d3a, type: 3}
   price: 1000
