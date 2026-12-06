@@ -58,6 +58,19 @@ public class FirstPersonController : MonoBehaviour
     [SerializeField] private Color targetColor = Color.green;
 
     // =====================================
+    // WALK AUDIO
+    // =====================================
+
+    [Header("Walk Audio")]
+    [SerializeField] private AudioClip walkAudioClip;
+    [SerializeField] private float walkAudioThreshold = 0.1f;
+
+    [Range(0f, 1f)]
+    [SerializeField] private float walkAudioVolume = 1f;
+
+    private AudioSource walkAudioSource;
+
+    // =====================================
     // COMPONENTS
     // =====================================
 
@@ -137,6 +150,21 @@ public class FirstPersonController : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
 
+        // Initialize Walk Audio
+        if (walkAudioClip != null)
+        {
+            walkAudioSource = GetComponent<AudioSource>();
+
+            if (walkAudioSource == null)
+                walkAudioSource = gameObject.AddComponent<AudioSource>();
+
+            walkAudioSource.clip = walkAudioClip;
+            walkAudioSource.loop = true;
+            walkAudioSource.playOnAwake = false;
+            walkAudioSource.volume = walkAudioVolume;
+            walkAudioSource.Stop();
+        }
+
         if (cameraPivot == null)
         {
             Debug.LogError("CameraPivot belum dihubungkan!");
@@ -211,17 +239,28 @@ public class FirstPersonController : MonoBehaviour
         HandleCursor();
 
         if (!canControl)
+        {
+            StopWalkAudio();
             return;
+        }
 
         if (Cursor.lockState != CursorLockMode.Locked)
+        {
+            StopWalkAudio();
             return;
+        }
 
         HandleMouseLook();
         HandleCameraZoom();
         HandleCrouch();
         HandleGroundCheck();
         HandleMovement();
+
+        // WALK AUDIO
+        HandleWalkAudio();
+
         HandleHeadBob();
+
         // MainScene can delegate interaction to PlayerInteraction.
         if (useBuiltInInteraction)
         {
@@ -479,6 +518,46 @@ public class FirstPersonController : MonoBehaviour
             {
                 verticalVelocity = 0f;
             }
+        }
+    }
+
+    // =====================================
+    // WALK AUDIO
+    // =====================================
+
+    private void HandleWalkAudio()
+    {
+        if (walkAudioSource == null)
+            return;
+
+        Vector3 horizontalVelocity = controller.velocity;
+        horizontalVelocity.y = 0f;
+
+        bool isMoving =
+            horizontalVelocity.magnitude > walkAudioThreshold;
+
+        bool shouldPlayAudio =
+            isMoving &&
+            isGrounded &&
+            Time.timeScale > 0f;
+
+        if (shouldPlayAudio)
+        {
+            if (!walkAudioSource.isPlaying)
+                walkAudioSource.Play();
+        }
+        else
+        {
+            StopWalkAudio();
+        }
+    }
+
+    private void StopWalkAudio()
+    {
+        if (walkAudioSource != null &&
+            walkAudioSource.isPlaying)
+        {
+            walkAudioSource.Stop();
         }
     }
 
@@ -836,6 +915,9 @@ public class FirstPersonController : MonoBehaviour
     {
         canControl = value;
 
+        if (!value)
+            StopWalkAudio();
+
         Cursor.lockState = value
             ? CursorLockMode.Locked
             : CursorLockMode.None;
@@ -858,6 +940,8 @@ public class FirstPersonController : MonoBehaviour
 
     private void OnDisable()
     {
+        StopWalkAudio();
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 

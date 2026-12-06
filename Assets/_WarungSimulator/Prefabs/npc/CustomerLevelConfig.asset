@@ -14,31 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CustomerLevelConfig
   levels:
   - levelName: Level 1
-    patienceSeconds: 60
+    patienceSeconds: 40
     minItems: 1
     maxItems: 2
     customersToComplete: 2
-    spawnDelay: 4
+    spawnDelay: 3
   - levelName: Level 2
-    patienceSeconds: 45
+    patienceSeconds: 30
     minItems: 2
     maxItems: 3
-    customersToComplete: 4
+    customersToComplete: 3
     spawnDelay: 3
   - levelName: Level 3
-    patienceSeconds: 40
+    patienceSeconds: 25
+    minItems: 3
+    maxItems: 5
+    customersToComplete: 4
+    spawnDelay: 2
+  - levelName: Level 4
+    patienceSeconds: 20
     minItems: 3
     maxItems: 5
     customersToComplete: 5
     spawnDelay: 2
-  - levelName: Level 3
-    patienceSeconds: 40
-    minItems: 3
-    maxItems: 5
-    customersToComplete: 5
-    spawnDelay: 2
-  - levelName: Level 3
-    patienceSeconds: 40
+  - levelName: Level 5
+    patienceSeconds: 15
     minItems: 3
     maxItems: 5
     customersToComplete: 5

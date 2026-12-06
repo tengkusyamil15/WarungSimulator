@@ -38,7 +38,6 @@ public class HUDController : MonoBehaviour
 
     private bool isHUDVisible = true;
     private Coroutine fadeCoroutine;
-    private float currentAlpha = 1f;
 
     private class UIElementData
     {
@@ -48,9 +47,11 @@ public class HUDController : MonoBehaviour
 
     private class SlideElementData
     {
+        public GameObject target;
         public RectTransform rect;
         public Vector2 originalPosition;
         public Vector2 hiddenPosition;
+        public List<UIElementData> graphics = new List<UIElementData>();
     }
 
     private List<UIElementData> uiElements = new List<UIElementData>();
@@ -64,8 +65,12 @@ public class HUDController : MonoBehaviour
 
     private void Start()
     {
-        SetAlpha(0f);
+        // Fade In hanya untuk HUD Elements
+        SetFadeAlpha(0f);
+
+        // Slide Elements mulai dari posisi tersembunyi
         SetSlidePositions(false);
+        SetSlideAlpha(0f);
 
         fadeCoroutine = StartCoroutine(FadeIn());
     }
@@ -130,9 +135,21 @@ public class HUDController : MonoBehaviour
 
             SlideElementData data = new SlideElementData();
 
+            data.target = element.target;
             data.rect = rect;
             data.originalPosition = rect.anchoredPosition;
             data.hiddenPosition = data.originalPosition + offset;
+
+            Graphic[] graphics = element.target.GetComponentsInChildren<Graphic>(true);
+
+            foreach (Graphic graphic in graphics)
+            {
+                UIElementData graphicData = new UIElementData();
+                graphicData.graphic = graphic;
+                graphicData.originalColor = graphic.color;
+
+                data.graphics.Add(graphicData);
+            }
 
             slideData.Add(data);
         }
@@ -140,21 +157,47 @@ public class HUDController : MonoBehaviour
 
     private IEnumerator FadeIn()
     {
-        yield return AnimateHUD(true);
+        float elapsed = 0f;
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float t = fadeDuration <= 0f
+                ? 1f
+                : Mathf.Clamp01(elapsed / fadeDuration);
+
+            SetFadeAlpha(t);
+
+            yield return null;
+        }
+
+        SetFadeAlpha(1f);
+
+        fadeCoroutine = null;
     }
 
     private IEnumerator AnimateHUD(bool show)
     {
         float elapsed = 0f;
 
-        float startAlpha = currentAlpha;
-        float targetAlpha = show ? 1f : 0f;
-
         Vector2[] startPositions = new Vector2[slideData.Count];
+        float[] startAlphas = new float[slideData.Count];
 
         for (int i = 0; i < slideData.Count; i++)
         {
             startPositions[i] = slideData[i].rect.anchoredPosition;
+
+            startAlphas[i] = slideData[i].graphics.Count > 0 &&
+                slideData[i].graphics[0].graphic != null
+                ? slideData[i].graphics[0].graphic.color.a
+                : (show ? 0f : 1f);
+
+            // Aktifkan hanya GameObject yang akan ditampilkan
+            if (show && slideData[i].target != null)
+            {
+                slideData[i].target.SetActive(true);
+            }
         }
 
         while (elapsed < fadeDuration)
@@ -165,25 +208,49 @@ public class HUDController : MonoBehaviour
                 ? 1f
                 : Mathf.Clamp01(elapsed / fadeDuration);
 
-            SetAlpha(Mathf.Lerp(startAlpha, targetAlpha, t));
-
             for (int i = 0; i < slideData.Count; i++)
             {
-                if (slideData[i].rect == null) continue;
+                SlideElementData data = slideData[i];
+
+                if (data.rect == null || data.target == null) continue;
 
                 Vector2 targetPosition = show
-                    ? slideData[i].originalPosition
-                    : slideData[i].hiddenPosition;
+                    ? data.originalPosition
+                    : data.hiddenPosition;
 
-                slideData[i].rect.anchoredPosition =
+                data.rect.anchoredPosition =
                     Vector2.Lerp(startPositions[i], targetPosition, t);
+
+                float alpha = Mathf.Lerp(
+                    startAlphas[i],
+                    show ? 1f : 0f,
+                    t
+                );
+
+                SetElementAlpha(data, alpha);
             }
 
             yield return null;
         }
 
-        SetAlpha(targetAlpha);
-        SetSlidePositions(show);
+        for (int i = 0; i < slideData.Count; i++)
+        {
+            SlideElementData data = slideData[i];
+
+            if (data.rect == null || data.target == null) continue;
+
+            data.rect.anchoredPosition = show
+                ? data.originalPosition
+                : data.hiddenPosition;
+
+            SetElementAlpha(data, show ? 1f : 0f);
+
+            // Nonaktifkan hanya GameObject yang di-assign
+            if (!show)
+            {
+                data.target.SetActive(false);
+            }
+        }
 
         fadeCoroutine = null;
     }
@@ -198,7 +265,42 @@ public class HUDController : MonoBehaviour
             fadeCoroutine = null;
         }
 
+        // Hanya Slide Elements yang diproses
         fadeCoroutine = StartCoroutine(AnimateHUD(isHUDVisible));
+    }
+
+    private void SetFadeAlpha(float alpha)
+    {
+        foreach (UIElementData data in uiElements)
+        {
+            if (data.graphic == null) continue;
+
+            Color color = data.originalColor;
+            color.a = data.originalColor.a * alpha;
+
+            data.graphic.color = color;
+        }
+    }
+
+    private void SetSlideAlpha(float alpha)
+    {
+        foreach (SlideElementData data in slideData)
+        {
+            SetElementAlpha(data, alpha);
+        }
+    }
+
+    private void SetElementAlpha(SlideElementData data, float alpha)
+    {
+        foreach (UIElementData graphicData in data.graphics)
+        {
+            if (graphicData.graphic == null) continue;
+
+            Color color = graphicData.originalColor;
+            color.a = graphicData.originalColor.a * alpha;
+
+            graphicData.graphic.color = color;
+        }
     }
 
     private void SetSlidePositions(bool show)
@@ -210,21 +312,6 @@ public class HUDController : MonoBehaviour
             data.rect.anchoredPosition = show
                 ? data.originalPosition
                 : data.hiddenPosition;
-        }
-    }
-
-    private void SetAlpha(float alpha)
-    {
-        currentAlpha = alpha;
-
-        foreach (UIElementData data in uiElements)
-        {
-            if (data.graphic == null) continue;
-
-            Color color = data.originalColor;
-            color.a = data.originalColor.a * alpha;
-
-            data.graphic.color = color;
         }
     }
 }

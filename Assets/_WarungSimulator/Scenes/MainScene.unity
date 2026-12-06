@@ -66565,24 +66565,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49f19b53e6f897c4984928f040188738, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUDController
-  fadeDuration: 2
+  fadeDuration: 1.5
   hudElements:
+  - {fileID: 999267988}
   - {fileID: 881233015}
   - {fileID: 1058967027}
-  - {fileID: 999267988}
   - {fileID: 1652484945}
   - {fileID: 354796867}
   slideDistance: 300
   slideElements:
-  - target: {fileID: 881233015}
-    direction: 1
-  - target: {fileID: 1058967027}
-    direction: 3
   - target: {fileID: 999267988}
-    direction: 2
-  - target: {fileID: 1652484945}
-    direction: 3
-  - target: {fileID: 354796867}
     direction: 2
   toggleKey: 9
 --- !u!1 &1839973037
@@ -71182,7 +71174,7 @@ MonoBehaviour:
   gravity: 20
   jumpHeight: 0.6
   mouseSensitivity: 3.6
-  maxLookAngle: 80
+  maxLookAngle: 100
   minZoomFOV: 18
   zoomSpeed: 10
   zoomSmooth: 12
@@ -71207,6 +71199,9 @@ MonoBehaviour:
   crosshairThickness: 2
   crosshairColor: {r: 1, g: 1, b: 1, a: 1}
   targetColor: {r: 0, g: 1, b: 0, a: 1}
+  walkAudioClip: {fileID: 8300000, guid: 92b9eebc78fb7b945a13d6cc4c744f6d, type: 3}
+  walkAudioThreshold: 0.86
+  walkAudioVolume: 0.2
 --- !u!114 &1968637464
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71248,11 +71243,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CustomerServeInteraction
   playerCamera: {fileID: 961739752}
   playerController: {fileID: 1968637463}
-  interactDistance: 3
+  interactDistance: 3.5
+  detectionRadius: 0.3
   serveKey: 20
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  promptText: Serahkan pesanan
+  promptFontSize: 20
+  promptOffset: 24
 --- !u!1 &1971612076
 GameObject:
   m_ObjectHideFlags: 0
