@@ -2,16 +2,15 @@
 
 Terakhir diperbarui: 2026-12-06
 
-## Fokus Saat Ini: MainMenu Completion
-Seluruh sistem MainMenu telah terhubung sesuai flowchart dan desain user:
-- `Panel_MainMenu` tetap terlihat di belakang popup, namun interaksi & fokusnya dikunci (`CanvasGroup`) selama popup aktif.
-- Navigasi keyboard (`Arrow Up/Down/Left/Right` + `Enter`/`Space` + `Esc`) aktif pada `Panel_MainMenu` (`BTN_BukaWarung` <-> `BTN_Lanjutkan` <-> `BTN_Pengaturan` <-> `BTN_Keluar`) serta semua popup (`Panel_BukaWarung`, `Panel_Lanjutkan`, `Pengaturan`, `Panel_ExitConfirm`).
-- `BTN_ExitYa` & `BTN_ExitTidak` tampil tanpa background kotak (hanya tulisan), dengan efek hover membesar + berubah warna via `MenuButtonSFX` baik melalui mouse maupun keyboard.
-- Audio BGM, Hover SFX, Click SFX, dan slider `Music` / `SFX` terintegrasi dengan `AudioManager` + `PlayerPrefs`.
+## Fokus Saat Ini: MainMenu & BootScene Completion (Game Jam)
+Alur lengkap dari game dibuka hingga gameplay:
+`BootScene (JAGA WARUNG + ProgressBar Async) -> MainMenu -> Buka Warung / Lanjutkan / Pengaturan / Keluar -> MainScene`
 
-## File yang Terlibat
-- `Assets/_WarungSimulator/Scripts/UI/MenuButtonSFX.cs`
-- `Assets/_WarungSimulator/Scripts/UI/MainMenuUI.cs`
-- `Assets/_WarungSimulator/Scripts/audio/audiomanager.cs`
-- `Assets/_WarungSimulator/Scripts/Core/WarungSaveData.cs`
-- `Assets/_WarungSimulator/Scripts/Editor/WarungMainMenuPopupEditor.cs`
+## Yang Sudah Dikerjakan
+- **BootScene (`BootSceneLoader.cs` + `WarungMainMenuPopupEditor.SetupBootScene`)**:
+  - Loading awal asynchronous menuju `MainMenu` dengan `ProgressBar`, `TXT_LoadingStatus`, `TXT_GameTips`, background warung, dan judul `"JAGA WARUNG"` (font `Matcha Squishy SDF`, gradient kuning-oranye + outline coklat).
+  - Otomatis mendaftarkan urutan Build Settings: `BootScene` (0) -> `MainMenu` (1) -> `MainScene` (2).
+- **MainMenu (`MainMenuUI.cs` + `MenuButtonSFX.cs` + `AudioManager` + `WarungSaveData.cs`)**:
+  - `Panel_MainMenu` tetap terlihat di belakang popup, dikunci via `CanvasGroup` saat popup aktif.
+  - Navigasi keyboard `Up`/`Down`/`Left`/`Right` + `Enter` + `Esc` pada semua panel dan tombol.
+  - Popup Buka Warung (input nama warung + validasi + konfirmasi timpa save + loading async ke `MainScene`), Popup Lanjutkan (info save / feedback belum ada save), Popup Pengaturan (`Slider_Music` & `Slider_SFX` -> `AudioManager` + `PlayerPrefs`), dan Popup Keluar (teks hover `Ya` / `Tidak` tanpa kotak).

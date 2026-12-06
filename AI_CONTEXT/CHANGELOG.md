@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-06 — BootScene (Loading Awal JAGA WARUNG -> MainMenu)
+- **Added** `Assets/_WarungSimulator/Scripts/UI/BootSceneLoader.cs` — loading asynchronous `BootScene -> MainMenu` dengan progress bar, status teks, dan tips gameplay acak.
+- **Modified** `Assets/_WarungSimulator/Scripts/Editor/WarungMainMenuPopupEditor.cs` — tambah menu `Warung Simulator/MainMenu/Setup BootScene (Loading Awal)` yang memakai background warung + judul `"JAGA WARUNG"` (`Matcha Squishy SDF`) + mendaftarkan `BootScene.unity` ke indeks 0 Build Settings.
+
 ## 2026-12-06 — MainMenu: Text Hover Keluar & Navigasi Keyboard Up/Down
 - **Modified** `Assets/_WarungSimulator/Scripts/UI/MenuButtonSFX.cs` — tambah efek hover tulisan (skala + warna teks) untuk tombol transparan serta dukungan `OnSelect`, `OnDeselect`, `OnSubmit` untuk keyboard.
 - **Modified** `Assets/_WarungSimulator/Scripts/UI/MainMenuUI.cs` — tambah navigasi keyboard `Up`/`Down` eksplisit pada `Panel_MainMenu` & `Pengaturan`, auto-select tombol pertama tiap panel, lock `CanvasGroup` pada `Panel_MainMenu` saat popup aktif, dan mode tombol teks transparan pada `BTN_ExitYa` & `BTN_ExitTidak`.

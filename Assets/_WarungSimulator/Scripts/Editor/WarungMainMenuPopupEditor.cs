@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEditor;
@@ -30,6 +31,17 @@ public static class WarungMainMenuPopupEditor
         "Assets/_WarungSimulator/Audio/SFX/creatorshome-mouse-click-331781.mp3";
     private const string HoverClipPath =
         "Assets/_WarungSimulator/Audio/SFX/47313572-ui-sounds-pack-4-9-359736.mp3";
+
+    private const string BootScenePath =
+        "Assets/_WarungSimulator/Scenes/BootScene.unity";
+    private const string MainMenuScenePath =
+        "Assets/_WarungSimulator/Scenes/MainMenu.unity";
+    private const string MainScenePath =
+        "Assets/_WarungSimulator/Scenes/MainScene.unity";
+    private const string MainMenuBgPath =
+        "Assets/_WarungSimulator/Art/Sprites/MainMenu/Background/Backround main menu.png";
+    private const string MatchaFontPath =
+        "Assets/TextMesh Pro/Fonts/Matcha Squishy SDF.asset";
 
     [MenuItem("Warung Simulator/MainMenu/Setup Popup Buka Warung & Loading")]
     public static void SetupPopupBukaWarungAndLoading()
@@ -121,6 +133,185 @@ public static class WarungMainMenuPopupEditor
 
             EditorSceneManager.MarkSceneDirty(scene);
             Debug.Log("[MAINMENU SETUP] Sisa MainMenu (Pengaturan, Lanjutkan, Keluar, AudioManager) berhasil dikonfigurasi. Uji di Play Mode lalu simpan MainMenu.unity.");
+        }
+        finally
+        {
+            Undo.CollapseUndoOperations(undoGroup);
+        }
+    }
+
+    [MenuItem("Warung Simulator/MainMenu/Setup BootScene (Loading Awal)")]
+    public static void SetupBootScene()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            Debug.LogWarning("[BOOT SETUP] Keluar dari Play Mode terlebih dahulu.");
+            return;
+        }
+
+        if (!EditorUtility.DisplayDialog(
+            "Setup BootScene (Loading Awal)",
+            "Akan mengonfigurasi BootScene.unity dengan:\n" +
+            "- Background Warung + Judul 'JAGA WARUNG' (font Matcha Squishy)\n" +
+            "- ProgressBar & Tips loading asynchronous menuju MainMenu\n" +
+            "- Mendaftarkan BootScene.unity di urutan 0 Build Settings\n\n" +
+            "Lanjutkan?",
+            "Terapkan",
+            "Batal"))
+        {
+            return;
+        }
+
+        Scene scene = SceneManager.GetActiveScene();
+        if (!string.Equals(scene.path.Replace('\\', '/'), BootScenePath, StringComparison.OrdinalIgnoreCase))
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            scene = EditorSceneManager.OpenScene(BootScenePath, OpenSceneMode.Single);
+        }
+
+        Canvas canvas = FindObjectInScene<Canvas>(scene, "Canvas_Boot") ?? FindAnyInScene<Canvas>(scene);
+        if (canvas == null)
+        {
+            Debug.LogError("[BOOT SETUP] Canvas_Boot tidak ditemukan di BootScene.unity.");
+            return;
+        }
+
+        Sprite bgSprite = LoadSingleOrBestSprite(MainMenuBgPath);
+        TMP_FontAsset titleFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(MatchaFontPath) ?? ResolveMainMenuFont(canvas);
+        TMP_FontAsset bodyFont = TMP_Settings.defaultFontAsset ?? titleFont;
+
+        Undo.IncrementCurrentGroup();
+        int undoGroup = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Setup BootScene");
+
+        try
+        {
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler != null)
+            {
+                Undo.RecordObject(scaler, "Configure CanvasScaler");
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                scaler.matchWidthOrHeight = 0.5f;
+            }
+
+            // Sembunyikan Geometry template 3D agar tidak muncul bola template
+            GameObject geometryGo = FindGameObjectInScene(scene, "Geometry");
+            if (geometryGo != null)
+            {
+                Undo.RecordObject(geometryGo, "Hide template Geometry");
+                geometryGo.SetActive(false);
+            }
+
+            DisableFreeCameraInScene(scene);
+
+            // Background Warung
+            Transform bgTf = FindChildRecursive(canvas.transform, "IMG_Background");
+            if (bgTf != null)
+            {
+                var bgRt = bgTf as RectTransform;
+                if (bgRt != null) EnsureStretchFull(bgTf.gameObject);
+                Image bgImg = bgTf.GetComponent<Image>();
+                if (bgImg != null && bgSprite != null)
+                {
+                    Undo.RecordObject(bgImg, "Set Boot background sprite");
+                    bgImg.sprite = bgSprite;
+                    bgImg.color = Color.white;
+                    bgImg.preserveAspect = false;
+                }
+            }
+
+            // Panel_Loading overlay gelap tipis agar teks & bar jelas
+            Transform panelTf = FindChildRecursive(canvas.transform, "Panel_Loading");
+            if (panelTf != null)
+            {
+                EnsureStretchFull(panelTf.gameObject);
+                Image panelImg = panelTf.GetComponent<Image>();
+                if (panelImg != null)
+                {
+                    Undo.RecordObject(panelImg, "Style Panel_Loading");
+                    panelImg.sprite = null;
+                    panelImg.color = new Color(0.06f, 0.04f, 0.03f, 0.58f);
+                }
+            }
+
+            Transform contentParent = panelTf != null ? panelTf : canvas.transform;
+
+            // Judul JAGA WARUNG (Matcha Squishy + gradient kuning-oranye + outline coklat)
+            Transform titleTf = FindChildRecursive(canvas.transform, "TXT_GameTitle");
+            GameObject titleGo = titleTf != null ? titleTf.gameObject : FindOrCreateUIObject("TXT_GameTitle", contentParent);
+            EnsureRect(titleGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 165f), new Vector2(900f, 260f));
+            TextMeshProUGUI titleTmp = EnsureComponent<TextMeshProUGUI>(titleGo);
+            Undo.RecordObject(titleTmp, "Style JAGA WARUNG title");
+            if (titleFont != null) titleTmp.font = titleFont;
+            titleTmp.text = "JAGA\nWARUNG";
+            titleTmp.fontSize = 118f;
+            titleTmp.lineSpacing = -12f;
+            titleTmp.alignment = TextAlignmentOptions.Center;
+            titleTmp.fontStyle = FontStyles.Bold;
+            titleTmp.color = Color.white;
+            titleTmp.enableVertexGradient = true;
+            titleTmp.colorGradient = new VertexGradient(
+                new Color(1f, 0.89f, 0.28f, 1f),
+                new Color(1f, 0.89f, 0.28f, 1f),
+                new Color(0.93f, 0.45f, 0.07f, 1f),
+                new Color(0.93f, 0.45f, 0.07f, 1f));
+            titleTmp.outlineWidth = 0.26f;
+            titleTmp.outlineColor = new Color32(38, 17, 4, 255);
+            titleTmp.raycastTarget = false;
+
+            // ProgressBar
+            Transform barTf = FindChildRecursive(canvas.transform, "ProgressBar");
+            Slider progressBar = barTf != null ? barTf.GetComponent<Slider>() : null;
+            if (progressBar == null)
+                progressBar = EnsureProgressBar("ProgressBar", contentParent, new Vector2(0f, -65f), new Vector2(720f, 34f));
+            else
+                StyleBootProgressBar(progressBar);
+
+            // TXT_LoadingStatus
+            Transform statusTf = FindChildRecursive(canvas.transform, "TXT_LoadingStatus");
+            GameObject statusGo = statusTf != null ? statusTf.gameObject : FindOrCreateUIObject("TXT_LoadingStatus", contentParent);
+            EnsureRect(statusGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -125f), new Vector2(700f, 50f));
+            TextMeshProUGUI statusTmp = EnsureComponent<TextMeshProUGUI>(statusGo);
+            ConfigureTmp(statusTmp, "Menyiapkan Warung... 0%", 28f, new Color(1f, 0.96f, 0.86f, 1f),
+                TextAlignmentOptions.Center, bodyFont, FontStyles.Bold);
+
+            // TXT_GameTips
+            Transform tipsTf = FindChildRecursive(canvas.transform, "TXT_GameTips");
+            GameObject tipsGo = tipsTf != null ? tipsTf.gameObject : FindOrCreateUIObject("TXT_GameTips", contentParent);
+            EnsureRect(tipsGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -230f), new Vector2(960f, 80f));
+            TextMeshProUGUI tipsTmp = EnsureComponent<TextMeshProUGUI>(tipsGo);
+            ConfigureTmp(tipsTmp, "Tips: Tekan E untuk mengambil barang dari rak dan F untuk melayani pelanggan.",
+                24f, new Color(0.95f, 0.92f, 0.84f, 0.92f), TextAlignmentOptions.Center, bodyFont, FontStyles.Italic);
+
+            // Pasang BootSceneLoader
+            BootSceneLoader loader = FindAnyInScene<BootSceneLoader>(scene);
+            if (loader == null)
+            {
+                GameObject mgrGo = FindGameObjectInScene(scene, "BootManager");
+                if (mgrGo == null)
+                {
+                    mgrGo = new GameObject("BootManager");
+                    Undo.RegisterCreatedObjectUndo(mgrGo, "Create BootManager");
+                }
+                loader = Undo.AddComponent<BootSceneLoader>(mgrGo);
+            }
+
+            Undo.RecordObject(loader, "Assign BootSceneLoader references");
+            var loaderSO = new SerializedObject(loader);
+            loaderSO.FindProperty("nextSceneName").stringValue = "MainMenu";
+            loaderSO.FindProperty("progressBar").objectReferenceValue = progressBar;
+            loaderSO.FindProperty("statusText").objectReferenceValue = statusTmp;
+            loaderSO.FindProperty("tipsText").objectReferenceValue = tipsTmp;
+            loaderSO.ApplyModifiedProperties();
+            EditorUtility.SetDirty(loader);
+
+            EnsureBootSceneInBuildSettings();
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            Debug.Log("[BOOT SETUP] BootScene.unity dan Build Settings berhasil dikonfigurasi. Uji Play Mode lalu simpan BootScene.unity (Ctrl+S).");
         }
         finally
         {
@@ -367,6 +558,105 @@ public static class WarungMainMenuPopupEditor
         if (hover != null) audioSO.FindProperty("buttonHover").objectReferenceValue = hover;
         audioSO.ApplyModifiedProperties();
         EditorUtility.SetDirty(existing);
+    }
+
+    private static void StyleBootProgressBar(Slider slider)
+    {
+        EnsureRect(slider.gameObject, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, -65f), new Vector2(720f, 34f));
+
+        Undo.RecordObject(slider, "Style Boot ProgressBar");
+        slider.interactable = false;
+        slider.transition = Selectable.Transition.None;
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.value = 0f;
+
+        Transform bg = slider.transform.Find("Background");
+        if (bg != null && bg.TryGetComponent(out Image bgImg))
+        {
+            Undo.RecordObject(bgImg, "Style ProgressBar Background");
+            bgImg.color = new Color(0.18f, 0.12f, 0.08f, 0.92f);
+        }
+
+        Transform fillArea = slider.transform.Find("Fill Area");
+        if (fillArea != null)
+        {
+            EnsureStretchFull(fillArea.gameObject, 5f, 5f, 5f, 5f);
+            Transform fill = fillArea.Find("Fill");
+            if (fill != null && fill.TryGetComponent(out Image fillImg))
+            {
+                Undo.RecordObject(fillImg, "Style ProgressBar Fill");
+                fillImg.color = new Color(0.96f, 0.62f, 0.08f, 1f);
+                slider.fillRect = fillImg.rectTransform;
+            }
+        }
+
+        Transform handleArea = slider.transform.Find("Handle Slide Area");
+        if (handleArea != null)
+            handleArea.gameObject.SetActive(false);
+    }
+
+    private static void EnsureBootSceneInBuildSettings()
+    {
+        var scenes = new List<EditorBuildSettingsScene>();
+        string[] desired = { BootScenePath, MainMenuScenePath, MainScenePath };
+
+        foreach (string path in desired)
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
+                scenes.Add(new EditorBuildSettingsScene(path, true));
+        }
+
+        foreach (EditorBuildSettingsScene existing in EditorBuildSettings.scenes)
+        {
+            if (existing == null || string.IsNullOrEmpty(existing.path)) continue;
+            if (!desired.Any(d => string.Equals(d, existing.path, StringComparison.OrdinalIgnoreCase)))
+                scenes.Add(existing);
+        }
+
+        EditorBuildSettings.scenes = scenes.ToArray();
+    }
+
+    private static void DisableFreeCameraInScene(Scene scene)
+    {
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (MonoBehaviour mb in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb != null && mb.GetType().Name == "FreeCamera" && mb.enabled)
+                {
+                    Undo.RecordObject(mb, "Disable FreeCamera");
+                    mb.enabled = false;
+                    EditorUtility.SetDirty(mb);
+                }
+            }
+        }
+    }
+
+    private static GameObject FindGameObjectInScene(Scene scene, string objectName)
+    {
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (Transform tf in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (tf.name == objectName)
+                    return tf.gameObject;
+            }
+        }
+        return null;
+    }
+
+    private static Transform FindChildRecursive(Transform root, string name)
+    {
+        if (root == null) return null;
+        if (root.name == name) return root;
+        foreach (Transform child in root)
+        {
+            Transform found = FindChildRecursive(child, name);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private static void DisableMainCameraFreeCamera(Scene scene)
