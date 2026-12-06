@@ -3778,61 +3778,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 108299013}
   m_Mesh: {fileID: -4571718000822451783, guid: 87c72761047f73a46967af3f0b806627, type: 3}
---- !u!1 &110524732
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 110524733}
-  - component: {fileID: 110524734}
-  m_Layer: 0
-  m_Name: NPC_Customer_01
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &110524733
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 110524732}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 328525917}
-  m_Father: {fileID: 920639956}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!195 &110524734
-NavMeshAgent:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 110524732}
-  m_Enabled: 1
-  m_AgentTypeID: 0
-  m_Radius: 0.25
-  m_Speed: 2.5
-  m_Acceleration: 8
-  avoidancePriority: 50
-  m_AngularSpeed: 360
-  m_StoppingDistance: 0.15
-  m_AutoTraverseOffMeshLink: 1
-  m_AutoBraking: 1
-  m_AutoRepath: 1
-  m_Height: 1.7
-  m_BaseOffset: 0
-  m_WalkableMask: 4294967295
-  m_ObstacleAvoidanceType: 4
 --- !u!1 &110959662
 GameObject:
   m_ObjectHideFlags: 0
@@ -10057,76 +10002,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 328484733}
   m_Mesh: {fileID: 3250616402093389704, guid: 87c72761047f73a46967af3f0b806627, type: 3}
---- !u!1001 &328525916
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 110524733}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 75.7805
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 92.75632
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -97.75924
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_Name
-      value: Model
-      objectReference: {fileID: 0}
-    - target: {fileID: 5866666021909216657, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_CullingMode
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5866666021909216657, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-      propertyPath: m_ApplyRootMotion
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
---- !u!4 &328525917 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
-  m_PrefabInstance: {fileID: 328525916}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &329183174
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12587,38 +12462,13 @@ PrefabInstance:
       addedObject: {fileID: 391048064}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f7bcde69a98bde64b99738d19e04264d, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 391048063}
+      addedObject: {fileID: 391048067}
   m_SourcePrefab: {fileID: 100100000, guid: f7bcde69a98bde64b99738d19e04264d, type: 3}
 --- !u!1 &391048062 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: f7bcde69a98bde64b99738d19e04264d, type: 3}
   m_PrefabInstance: {fileID: 391048061}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &391048063
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 391048062}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d2dc1dea64993ef4d83d56fb568fb567, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CustomerNPC
-  animator: {fileID: 0}
-  bubbleAnchor: {fileID: 0}
-  walkSpeed: 1.6
-  turnSpeed: 360
-  headHeight: 1.9
-  groundMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  groundCheckHeight: 1
-  groundOffset: 0
-  idleGroundOffset: 0
-  groundSnapSpeed: 15
-  walkingParameter: IsWalking
 --- !u!114 &391048064
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12637,6 +12487,37 @@ MonoBehaviour:
   bubbleColor: {r: 1, g: 0.973, b: 0.906, a: 1}
   borderColor: {r: 0.231, g: 0.165, b: 0.125, a: 1}
   textColor: {r: 0.231, g: 0.165, b: 0.125, a: 1}
+--- !u!95 &391048065 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: f7bcde69a98bde64b99738d19e04264d, type: 3}
+  m_PrefabInstance: {fileID: 391048061}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &391048067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 391048062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e76f31041a4b3a418f75410d21420ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerNPC
+  animator: {fileID: 391048065}
+  bubbleAnchor: {fileID: 0}
+  walkSpeed: 1.6
+  turnSpeed: 360
+  headHeight: 1.9
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundCheckHeight: 1
+  groundOffset: 0
+  idleGroundOffset: 0
+  autoFootCalibration: 1
+  groundSnapSpeed: 15
+  walkingParameter: IsWalking
 --- !u!1001 &392580806
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18496,38 +18377,13 @@ PrefabInstance:
       addedObject: {fileID: 563826193}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d3dcd5f6055deeb4aa5898b40066a9e4, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 563826192}
+      addedObject: {fileID: 563826196}
   m_SourcePrefab: {fileID: 100100000, guid: d3dcd5f6055deeb4aa5898b40066a9e4, type: 3}
 --- !u!1 &563826191 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: d3dcd5f6055deeb4aa5898b40066a9e4, type: 3}
   m_PrefabInstance: {fileID: 563826190}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &563826192
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 563826191}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d2dc1dea64993ef4d83d56fb568fb567, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CustomerNPC
-  animator: {fileID: 0}
-  bubbleAnchor: {fileID: 0}
-  walkSpeed: 1.6
-  turnSpeed: 360
-  headHeight: 1.9
-  groundMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  groundCheckHeight: 1
-  groundOffset: 0
-  idleGroundOffset: 0
-  groundSnapSpeed: 15
-  walkingParameter: IsWalking
 --- !u!114 &563826193
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18546,6 +18402,37 @@ MonoBehaviour:
   bubbleColor: {r: 1, g: 0.973, b: 0.906, a: 1}
   borderColor: {r: 0.231, g: 0.165, b: 0.125, a: 1}
   textColor: {r: 0.231, g: 0.165, b: 0.125, a: 1}
+--- !u!95 &563826194 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: d3dcd5f6055deeb4aa5898b40066a9e4, type: 3}
+  m_PrefabInstance: {fileID: 563826190}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &563826196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563826191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e76f31041a4b3a418f75410d21420ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerNPC
+  animator: {fileID: 563826194}
+  bubbleAnchor: {fileID: 0}
+  walkSpeed: 1.6
+  turnSpeed: 360
+  headHeight: 1.9
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundCheckHeight: 1
+  groundOffset: 0
+  idleGroundOffset: 0
+  autoFootCalibration: 1
+  groundSnapSpeed: 15
+  walkingParameter: IsWalking
 --- !u!1 &565167997
 GameObject:
   m_ObjectHideFlags: 0
@@ -20298,6 +20185,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 618755241}
+  - component: {fileID: 618755242}
   m_Layer: 0
   m_Name: AudioManager
   m_TagString: Untagged
@@ -20320,6 +20208,36 @@ Transform:
   m_Children: []
   m_Father: {fileID: 212929795}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &618755242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 618755240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f01b5911c31925428117dbcce54c1b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  backgroundMusic: {fileID: 8300000, guid: 6ddef74bd984cc14a8c7f24f01e00b09, type: 3}
+  streetAmbience: {fileID: 8300000, guid: 33fa0285d3196594d89c7c552a32a58b, type: 3}
+  kulkasOpen: {fileID: 8300000, guid: ac2012945cb6e264f85064ad308c32f8, type: 3}
+  kulkasClose: {fileID: 8300000, guid: ac2012945cb6e264f85064ad308c32f8, type: 3}
+  showcaseOpen: {fileID: 8300000, guid: 0aaae686085429b4884284347cd8fd6b, type: 3}
+  showcaseClose: {fileID: 8300000, guid: 0aaae686085429b4884284347cd8fd6b, type: 3}
+  itemPickup: {fileID: 8300000, guid: 541db28d20c75ba4d9b1e79659f75684, type: 3}
+  inventoryFull: {fileID: 8300000, guid: cb8492f525920324a8e079e64cabb513, type: 3}
+  returnItem: {fileID: 8300000, guid: fb2d2ab8f0e60c34e8ec72ecd7dfdfae, type: 3}
+  customerArrival: {fileID: 8300000, guid: 0cf098f655e129e4eac9ea248db29309, type: 3}
+  transactionSuccess: {fileID: 8300000, guid: 80ede2d32b586bb4bb2585af9d4d8d33, type: 3}
+  transactionFailed: {fileID: 8300000, guid: 511c738bf6dcfe44685ca29c08da876a, type: 3}
+  buttonClick: {fileID: 8300000, guid: b830d59d03c3e8846aca5a22116ea221, type: 3}
+  buttonHover: {fileID: 8300000, guid: 6f441d62c8126ec4c87d22f68c6a2ab5, type: 3}
+  musicVolume: 0.108
+  sfxVolume: 0.288
+  ambienceVolume: 0.2
+  showDebugLog: 1
 --- !u!1 &621122452
 GameObject:
   m_ObjectHideFlags: 0
@@ -32072,7 +31990,6 @@ Transform:
   - {fileID: 1371574823}
   - {fileID: 1509268199}
   - {fileID: 1180772055}
-  - {fileID: 110524733}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &920881163
@@ -42867,11 +42784,11 @@ MonoBehaviour:
   stopPoint: {fileID: 1185370741}
   exitPoint: {fileID: 253469265}
   customerPrefabs:
-  - {fileID: 1360207045}
-  - {fileID: 1807078324}
-  - {fileID: 391048063}
-  - {fileID: 563826192}
-  - {fileID: 1789531867}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   productPool:
   - {fileID: 11400000, guid: 673d2905837142f40853068e6ac6a3c4, type: 2}
   - {fileID: 11400000, guid: 84eb58c079dccfa459db869391e1e12e, type: 2}
@@ -47200,38 +47117,13 @@ PrefabInstance:
       addedObject: {fileID: 1360207046}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1360207045}
+      addedObject: {fileID: 1360207049}
   m_SourcePrefab: {fileID: 100100000, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
 --- !u!1 &1360207044 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
   m_PrefabInstance: {fileID: 1360207043}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1360207045
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1360207044}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d2dc1dea64993ef4d83d56fb568fb567, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CustomerNPC
-  animator: {fileID: 0}
-  bubbleAnchor: {fileID: 0}
-  walkSpeed: 1.6
-  turnSpeed: 360
-  headHeight: 1.9
-  groundMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  groundCheckHeight: 1
-  groundOffset: 0
-  idleGroundOffset: 0
-  groundSnapSpeed: 15
-  walkingParameter: IsWalking
 --- !u!114 &1360207046
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47250,6 +47142,37 @@ MonoBehaviour:
   bubbleColor: {r: 1, g: 0.973, b: 0.906, a: 1}
   borderColor: {r: 0.231, g: 0.165, b: 0.125, a: 1}
   textColor: {r: 0.231, g: 0.165, b: 0.125, a: 1}
+--- !u!95 &1360207047 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 232ad43c46858344885ac0e98aafb0d2, type: 3}
+  m_PrefabInstance: {fileID: 1360207043}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1360207049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1360207044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e76f31041a4b3a418f75410d21420ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerNPC
+  animator: {fileID: 1360207047}
+  bubbleAnchor: {fileID: 0}
+  walkSpeed: 1.6
+  turnSpeed: 360
+  headHeight: 1.9
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundCheckHeight: 1
+  groundOffset: 0
+  idleGroundOffset: 0
+  autoFootCalibration: 1
+  groundSnapSpeed: 15
+  walkingParameter: IsWalking
 --- !u!1 &1360803642
 GameObject:
   m_ObjectHideFlags: 0
@@ -63194,38 +63117,13 @@ PrefabInstance:
       addedObject: {fileID: 1789531868}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8a6151b9e9cb50f4abff7917b5473baf, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1789531867}
+      addedObject: {fileID: 1789531871}
   m_SourcePrefab: {fileID: 100100000, guid: 8a6151b9e9cb50f4abff7917b5473baf, type: 3}
 --- !u!1 &1789531866 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8a6151b9e9cb50f4abff7917b5473baf, type: 3}
   m_PrefabInstance: {fileID: 1789531865}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1789531867
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1789531866}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d2dc1dea64993ef4d83d56fb568fb567, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CustomerNPC
-  animator: {fileID: 0}
-  bubbleAnchor: {fileID: 0}
-  walkSpeed: 1.6
-  turnSpeed: 360
-  headHeight: 1.9
-  groundMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  groundCheckHeight: 1
-  groundOffset: 0
-  idleGroundOffset: 0
-  groundSnapSpeed: 15
-  walkingParameter: IsWalking
 --- !u!114 &1789531868
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63244,6 +63142,37 @@ MonoBehaviour:
   bubbleColor: {r: 1, g: 0.973, b: 0.906, a: 1}
   borderColor: {r: 0.231, g: 0.165, b: 0.125, a: 1}
   textColor: {r: 0.231, g: 0.165, b: 0.125, a: 1}
+--- !u!95 &1789531869 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 8a6151b9e9cb50f4abff7917b5473baf, type: 3}
+  m_PrefabInstance: {fileID: 1789531865}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1789531871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789531866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e76f31041a4b3a418f75410d21420ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerNPC
+  animator: {fileID: 1789531869}
+  bubbleAnchor: {fileID: 0}
+  walkSpeed: 1.6
+  turnSpeed: 360
+  headHeight: 1.9
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundCheckHeight: 1
+  groundOffset: 0
+  idleGroundOffset: 0
+  autoFootCalibration: 1
+  groundSnapSpeed: 15
+  walkingParameter: IsWalking
 --- !u!1 &1793982127
 GameObject:
   m_ObjectHideFlags: 0
@@ -64197,38 +64126,13 @@ PrefabInstance:
       addedObject: {fileID: 1807078325}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 62dc30f1834030e4fb54dd34d8f7343e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1807078324}
+      addedObject: {fileID: 1807078328}
   m_SourcePrefab: {fileID: 100100000, guid: 62dc30f1834030e4fb54dd34d8f7343e, type: 3}
 --- !u!1 &1807078323 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 62dc30f1834030e4fb54dd34d8f7343e, type: 3}
   m_PrefabInstance: {fileID: 1807078322}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1807078324
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1807078323}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d2dc1dea64993ef4d83d56fb568fb567, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CustomerNPC
-  animator: {fileID: 0}
-  bubbleAnchor: {fileID: 0}
-  walkSpeed: 1.6
-  turnSpeed: 360
-  headHeight: 1.9
-  groundMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  groundCheckHeight: 1
-  groundOffset: 0
-  idleGroundOffset: 0
-  groundSnapSpeed: 15
-  walkingParameter: IsWalking
 --- !u!114 &1807078325
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -64247,6 +64151,37 @@ MonoBehaviour:
   bubbleColor: {r: 1, g: 0.973, b: 0.906, a: 1}
   borderColor: {r: 0.231, g: 0.165, b: 0.125, a: 1}
   textColor: {r: 0.231, g: 0.165, b: 0.125, a: 1}
+--- !u!95 &1807078326 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 62dc30f1834030e4fb54dd34d8f7343e, type: 3}
+  m_PrefabInstance: {fileID: 1807078322}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1807078328
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1807078323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e76f31041a4b3a418f75410d21420ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerNPC
+  animator: {fileID: 1807078326}
+  bubbleAnchor: {fileID: 0}
+  walkSpeed: 1.6
+  turnSpeed: 360
+  headHeight: 1.9
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundCheckHeight: 1
+  groundOffset: 0
+  idleGroundOffset: 0
+  autoFootCalibration: 1
+  groundSnapSpeed: 15
+  walkingParameter: IsWalking
 --- !u!1 &1809290479
 GameObject:
   m_ObjectHideFlags: 0

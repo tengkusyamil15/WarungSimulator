@@ -1,0 +1,25 @@
+fileFormatVersion: 2
+guid: 3f01b5911c31925428117dbcce54c1b0
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - backgroundMusic: {fileID: 8300000, guid: 6ddef74bd984cc14a8c7f24f01e00b09, type: 3}
+  - streetAmbience: {fileID: 8300000, guid: 33fa0285d3196594d89c7c552a32a58b, type: 3}
+  - kulkasOpen: {fileID: 8300000, guid: ac2012945cb6e264f85064ad308c32f8, type: 3}
+  - kulkasClose: {fileID: 8300000, guid: ac2012945cb6e264f85064ad308c32f8, type: 3}
+  - showcaseOpen: {fileID: 8300000, guid: 0aaae686085429b4884284347cd8fd6b, type: 3}
+  - showcaseClose: {fileID: 8300000, guid: 0aaae686085429b4884284347cd8fd6b, type: 3}
+  - itemPickup: {fileID: 8300000, guid: 541db28d20c75ba4d9b1e79659f75684, type: 3}
+  - inventoryFull: {fileID: 8300000, guid: cb8492f525920324a8e079e64cabb513, type: 3}
+  - returnItem: {fileID: 8300000, guid: fb2d2ab8f0e60c34e8ec72ecd7dfdfae, type: 3}
+  - customerArrival: {fileID: 8300000, guid: 0cf098f655e129e4eac9ea248db29309, type: 3}
+  - transactionSuccess: {fileID: 8300000, guid: 80ede2d32b586bb4bb2585af9d4d8d33, type: 3}
+  - transactionFailed: {fileID: 8300000, guid: 511c738bf6dcfe44685ca29c08da876a, type: 3}
+  - buttonClick: {fileID: 8300000, guid: b830d59d03c3e8846aca5a22116ea221, type: 3}
+  - buttonHover: {fileID: 8300000, guid: 6f441d62c8126ec4c87d22f68c6a2ab5, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

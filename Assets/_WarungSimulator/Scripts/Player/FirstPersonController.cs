@@ -197,6 +197,9 @@ public class FirstPersonController : MonoBehaviour
         targetFieldOfView = defaultFieldOfView;
 
         SetControlEnabled(true);
+
+        if (GetComponent<GameplayPauseMenu>() == null)
+            gameObject.AddComponent<GameplayPauseMenu>();
     }
 
     // =====================================
@@ -800,6 +803,10 @@ public class FirstPersonController : MonoBehaviour
 
     private void HandleCursor()
     {
+        GameplayPauseMenu pauseMenu = GetComponent<GameplayPauseMenu>();
+        if (pauseMenu != null && pauseMenu.isActiveAndEnabled)
+            return;
+
         Keyboard keyboard = Keyboard.current;
 
         if (keyboard == null)

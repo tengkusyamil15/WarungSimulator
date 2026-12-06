@@ -66,9 +66,41 @@ public class CustomerManager : MonoBehaviour
 
     public void StartSpawning()
     {
+        PrepareCustomerTemplates();
         if (!Validate()) return;
         if (spawnRoutine != null) StopCoroutine(spawnRoutine);
         spawnRoutine = StartCoroutine(SpawnLoop());
+    }
+
+    // Scene lama menyimpan model pelanggan langsung di MainScene, bukan sebagai prefab.
+    // Gunakan model itu sebagai template jika array Customer Prefabs belum terisi.
+    private void PrepareCustomerTemplates()
+    {
+        bool hasAssignedTemplate = false;
+        if (customerPrefabs != null)
+            foreach (CustomerNPC template in customerPrefabs)
+                if (template != null) hasAssignedTemplate = true;
+
+        if (!hasAssignedTemplate)
+        {
+            CustomerNPC[] sceneCustomers = FindObjectsByType<CustomerNPC>(
+                FindObjectsInactive.Include);
+            var templates = new List<CustomerNPC>();
+            foreach (CustomerNPC customer in sceneCustomers)
+                if (customer != null && customer.gameObject.scene == gameObject.scene)
+                    templates.Add(customer);
+
+            templates.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            customerPrefabs = templates.ToArray();
+            if (templates.Count > 0)
+                Debug.Log("[CUSTOMER] Menggunakan " + templates.Count +
+                    " NPC di scene sebagai template spawn.", this);
+        }
+
+        if (customerPrefabs == null) return;
+        foreach (CustomerNPC template in customerPrefabs)
+            if (template != null && template.gameObject.scene == gameObject.scene)
+                template.gameObject.SetActive(false);
     }
 
     public void StopSpawning()
@@ -125,6 +157,7 @@ public class CustomerManager : MonoBehaviour
         lastPrefabIndex = index;
 
         CustomerNPC npc = Instantiate(customerPrefabs[index], spawnPoint.position, spawnPoint.rotation);
+        npc.gameObject.SetActive(true);
         npc.Init(stopPoint, exitPoint, GenerateOrder(level), level.patienceSeconds);
         npc.Finished += OnCustomerFinished;
         current = npc;

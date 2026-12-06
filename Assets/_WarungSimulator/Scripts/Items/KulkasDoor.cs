@@ -18,7 +18,7 @@ public class KulkasDoor : MonoBehaviour
     private bool isOpen = false;
     private bool isAnimating = false;
 
-    // The static interaction proxy may only be crossed after opening completes.
+    // Produk hanya bisa diambil setelah pintu terbuka.
     public bool IsOpenForPickup => isOpen && !isAnimating;
 
     private BoxCollider boxCollider;
@@ -64,7 +64,6 @@ public class KulkasDoor : MonoBehaviour
         );
     }
 
-    // Dipanggil oleh MainCameraController
     public void Interact()
     {
         Debug.Log("[KULKAS] INTERACT TERPANGGIL!", this);
@@ -81,7 +80,23 @@ public class KulkasDoor : MonoBehaviour
             return;
         }
 
-        isOpen = !isOpen;
+       isOpen = !isOpen;
+
+if (AudioManager.Instance != null)
+{
+    if (isOpen)
+    {
+        AudioManager.Instance.PlayKulkasOpen();
+    }
+    else
+    {
+        AudioManager.Instance.PlayKulkasClose();
+    }
+}
+else
+{
+    Debug.LogWarning("[KULKAS] AudioManager belum tersedia.");
+}
 
         Quaternion targetRotation = isOpen
             ? openRotation

@@ -1,21 +1,5 @@
-<<<<<<< Updated upstream
-using UnityEngine;
 
-public class CustomerNPC : MonoBehaviour
-{
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-}
-=======
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -58,7 +42,7 @@ public class CustomerNPC : MonoBehaviour
     private OrderBubbleUI bubble;
     private Transform stopPoint, exitPoint;
     private float patience, remaining;
-    private bool initialized, lastWalking, warnedNoGround;
+    private bool initialized, lastWalking, walkingStateKnown, hasWalkingParameter, warnedNoGround;
     private int walkingHash;
 
     public CustomerState State { get; private set; } = CustomerState.Walking;
@@ -99,14 +83,16 @@ public class CustomerNPC : MonoBehaviour
             Debug.LogWarning("[CUSTOMER] " + name + ": Animator belum diberi Controller.", this);
         else
         {
-            bool found = false;
             foreach (AnimatorControllerParameter p in animator.parameters)
-                if (p.name == walkingParameter && p.type == AnimatorControllerParameterType.Bool) found = true;
-            if (!found)
+                if (p.name == walkingParameter && p.type == AnimatorControllerParameterType.Bool)
+                    hasWalkingParameter = true;
+            if (!hasWalkingParameter)
                 Debug.LogWarning("[CUSTOMER] " + name + ": parameter Bool '" + walkingParameter + "' tidak ada di Controller.", this);
+            else
+                SetWalking(false);
         }
 
-                var list = new List<Renderer>();
+        var list = new List<Renderer>();
         foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
         {
             if (r is SkinnedMeshRenderer smr)
@@ -261,9 +247,10 @@ public class CustomerNPC : MonoBehaviour
 
     private void SetWalking(bool value)
     {
-        if (animator == null || lastWalking == value) return;
+        if (animator == null || !hasWalkingParameter ||
+            (walkingStateKnown && lastWalking == value)) return;
         lastWalking = value;
+        walkingStateKnown = true;
         animator.SetBool(walkingHash, value);
     }
 }
->>>>>>> Stashed changes
