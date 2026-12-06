@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,6 +12,12 @@ public class InventoryManager : MonoBehaviour
     [Header("Inventory Settings")]
     [SerializeField, Min(1)] private int capacity = 5;
     [SerializeField] private FirstPersonController playerController;
+
+    [Header("Restock")]
+    [Tooltip("Barang yang terjual muncul lagi di rak.")]
+    [SerializeField] private bool autoRestock = true;
+    [Tooltip("Detik sebelum barang muncul lagi. 0 = langsung.")]
+    [SerializeField, Min(0f)] private float restockDelay = 8f;
 
     private readonly List<ItemData> items = new List<ItemData>();
     private readonly List<ShelfInteractable> sources = new List<ShelfInteractable>();
@@ -71,7 +78,6 @@ public class InventoryManager : MonoBehaviour
         return index >= 0 && index < Count ? items[index] : null;
     }
 
-    // Dipakai nanti untuk memeriksa jumlah barang dalam pesanan NPC.
     public int CountOf(ItemData item)
     {
         if (item == null) return 0;
@@ -96,7 +102,7 @@ public class InventoryManager : MonoBehaviour
         Notify("Barang dikembalikan ke rak.");
     }
 
-    // NPC: consume exact requested items; no stock restoration on successful sale.
+    // NPC: barang pesanan dipakai habis, lalu rak di-restock otomatis.
     public bool TryConsumeOrder(IReadOnlyList<ItemData> order)
     {
         if (order == null || order.Count == 0) return false;
@@ -110,15 +116,36 @@ public class InventoryManager : MonoBehaviour
             if (found < 0) return false;
             indices.Add(found);
         }
+
         indices.Sort();
+        var sold = new List<ShelfInteractable>();
         for (int i = indices.Count - 1; i >= 0; i--)
         {
+            ShelfInteractable source = sources[indices[i]];
+            if (source != null) sold.Add(source);
             items.RemoveAt(indices[i]);
             sources.RemoveAt(indices[i]);
         }
+
         OnInventoryChanged?.Invoke();
         Notify("Pesanan diserahkan.");
+
+        if (autoRestock)
+            foreach (ShelfInteractable source in sold)
+                StartCoroutine(RestockRoutine(source));
+
         return true;
+    }
+
+    private IEnumerator RestockRoutine(ShelfInteractable source)
+    {
+        if (restockDelay > 0f) yield return new WaitForSeconds(restockDelay);
+        if (source == null) yield break;
+
+        ProductUnlockManager unlock = ProductUnlockManager.Instance;
+        if (unlock != null && !unlock.IsUnlocked(source.Item)) yield break;
+
+        source.gameObject.SetActive(true);
     }
 
     private void Notify(string message)
