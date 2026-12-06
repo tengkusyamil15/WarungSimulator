@@ -21,6 +21,11 @@ public static class WarungSaveData
         return string.IsNullOrWhiteSpace(saved) ? defaultName : saved;
     }
 
+    public static int GetSavedMoney(int defaultMoney = 0)
+    {
+        return PlayerPrefs.GetInt(KeyMoney, defaultMoney);
+    }
+
     public static void StartNewGame(string warungName)
     {
         if (string.IsNullOrWhiteSpace(warungName))

@@ -1,19 +1,21 @@
-
 using System.Collections;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class MainMenuUI : MonoBehaviour
 {
     [Header("Main Menu Panels")]
     [SerializeField] private GameObject panelMainMenu;
     [SerializeField] private GameObject panelBukaWarung;
+    [SerializeField] private GameObject panelLanjutkan;
     [SerializeField] private GameObject panelStartOptions;
     [SerializeField] private GameObject panelTutorial;
     [SerializeField] private GameObject panelSettings;
+    [SerializeField] private GameObject panelExitConfirm;
     [SerializeField] private GameObject panelLoading;
 
     [Header("Popup Buka Warung")]
@@ -25,6 +27,19 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] private Button btnOverwriteYes;
     [SerializeField] private Button btnOverwriteNo;
 
+    [Header("Popup Lanjutkan")]
+    [SerializeField] private TMP_Text txtLanjutkanInfo;
+    [SerializeField] private Button btnKonfirmasiLanjutkan;
+    [SerializeField] private Button btnKembaliLanjutkan;
+
+    [Header("Popup Pengaturan")]
+    [SerializeField] private Slider sliderMusicVolume;
+    [SerializeField] private Slider sliderSFXVolume;
+
+    [Header("Popup Keluar")]
+    [SerializeField] private Button btnExitYes;
+    [SerializeField] private Button btnExitNo;
+
     [Header("Loading Screen")]
     [SerializeField] private Slider loadingProgressBar;
     [SerializeField] private TMP_Text txtLoadingStatus;
@@ -35,11 +50,12 @@ public class MainMenuUI : MonoBehaviour
     [Header("Game Scene")]
     [SerializeField] private string gameSceneName = "MainScene";
 
+    private static readonly CultureInfo Indo = new CultureInfo("id-ID");
+
     private Button tutorialNext;
     private Button tutorialPrevious;
     private TMP_Text tutorialTitle;
     private TMP_Text tutorialDescription;
-    private Slider masterVolume;
     private int tutorialPage;
 
     private Coroutine loadingRoutine;
@@ -65,14 +81,15 @@ public class MainMenuUI : MonoBehaviour
 
     private void Start()
     {
+        AudioListener.volume = 1f;
+
         SetupBukaWarungPopup();
+        SetupLanjutkanPopup();
+        SetupExitConfirmPopup();
         SetupTutorial();
         SetupVolume();
+        AttachButtonAudioToAllMenuButtons();
         ShowMainMenu();
-
-        // Dinonaktifkan sementara sampai sistem Save tersedia
-        if (btnLanjutkan != null)
-            btnLanjutkan.interactable = false;
     }
 
     private void Update()
@@ -84,6 +101,10 @@ public class MainMenuUI : MonoBehaviour
 
         if (panelOverwriteConfirm != null && panelOverwriteConfirm.activeSelf)
             CancelOverwriteConfirm();
+        else if (panelExitConfirm != null && panelExitConfirm.activeSelf)
+            ShowMainMenu();
+        else if (panelLanjutkan != null && panelLanjutkan.activeSelf)
+            ShowMainMenu();
         else if (panelBukaWarung != null && panelBukaWarung.activeSelf)
             ShowMainMenu();
         else if (panelSettings != null && panelSettings.activeSelf)
@@ -92,6 +113,21 @@ public class MainMenuUI : MonoBehaviour
             BackFromTutorial();
         else if (panelStartOptions != null && panelStartOptions.activeSelf)
             ShowMainMenu();
+    }
+
+    private void AttachButtonAudioToAllMenuButtons()
+    {
+        Canvas rootCanvas = panelMainMenu != null
+            ? panelMainMenu.GetComponentInParent<Canvas>()
+            : FindFirstObjectByType<Canvas>();
+
+        if (rootCanvas == null) return;
+
+        foreach (Button btn in rootCanvas.GetComponentsInChildren<Button>(true))
+        {
+            if (btn.GetComponent<MenuButtonSFX>() == null)
+                btn.gameObject.AddComponent<MenuButtonSFX>();
+        }
     }
 
     private void SetupTutorial()
@@ -111,15 +147,82 @@ public class MainMenuUI : MonoBehaviour
     private void SetupVolume()
     {
         if (panelSettings == null) return;
-        masterVolume = panelSettings.GetComponentInChildren<Slider>(true);
-        if (masterVolume == null) return;
-        masterVolume.SetValueWithoutNotify(AudioListener.volume);
-        masterVolume.onValueChanged.AddListener(SetMasterVolume);
+
+        // Pastikan label TMP_Text di dalam panel Pengaturan tidak memblokir drag slider.
+        foreach (TMP_Text label in panelSettings.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (label.GetComponentInParent<Button>() == null)
+                label.raycastTarget = false;
+        }
+
+        Slider[] sliders = panelSettings.GetComponentsInChildren<Slider>(true);
+        if (sliderMusicVolume == null)
+            sliderMusicVolume = FindSliderByName(sliders, "Slider_Music") ?? (sliders.Length > 0 ? sliders[0] : null);
+        if (sliderSFXVolume == null)
+            sliderSFXVolume = FindSliderByName(sliders, "Slider_SFX") ?? (sliders.Length > 1 ? sliders[1] : null);
+
+        float initialMusic = AudioManager.Instance != null
+            ? AudioManager.Instance.MusicVolume
+            : PlayerPrefs.GetFloat(AudioManager.KeyMusicVolume, 0.3f);
+
+        float initialSFX = AudioManager.Instance != null
+            ? AudioManager.Instance.SFXVolume
+            : PlayerPrefs.GetFloat(AudioManager.KeySFXVolume, 0.7f);
+
+        if (sliderMusicVolume != null)
+        {
+            EnsureSliderInteractive(sliderMusicVolume);
+            sliderMusicVolume.SetValueWithoutNotify(initialMusic);
+            sliderMusicVolume.onValueChanged.AddListener(SetMusicVolume);
+        }
+
+        if (sliderSFXVolume != null)
+        {
+            EnsureSliderInteractive(sliderSFXVolume);
+            sliderSFXVolume.SetValueWithoutNotify(initialSFX);
+            sliderSFXVolume.onValueChanged.AddListener(SetSFXVolume);
+        }
     }
 
-    private void SetMasterVolume(float value)
+    private static Slider FindSliderByName(Slider[] sliders, string targetName)
     {
-        AudioListener.volume = Mathf.Clamp01(value);
+        foreach (Slider s in sliders)
+        {
+            if (s != null && s.name == targetName)
+                return s;
+        }
+        return null;
+    }
+
+    private static void EnsureSliderInteractive(Slider slider)
+    {
+        slider.interactable = true;
+        if (slider.handleRect != null)
+        {
+            Graphic handleGraphic = slider.handleRect.GetComponent<Graphic>();
+            if (handleGraphic != null)
+                handleGraphic.raycastTarget = true;
+        }
+    }
+
+    private void SetMusicVolume(float value)
+    {
+        float clamped = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(AudioManager.KeyMusicVolume, clamped);
+        PlayerPrefs.Save();
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.SetMusicVolume(clamped);
+    }
+
+    private void SetSFXVolume(float value)
+    {
+        float clamped = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(AudioManager.KeySFXVolume, clamped);
+        PlayerPrefs.Save();
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.SetSFXVolume(clamped);
     }
 
     private void NextTutorialPage()
@@ -163,6 +266,31 @@ public class MainMenuUI : MonoBehaviour
             panelOverwriteConfirm.SetActive(false);
 
         ClearBukaWarungError();
+    }
+
+    private void SetupLanjutkanPopup()
+    {
+        if (btnLanjutkan != null)
+        {
+            btnLanjutkan.interactable = true;
+            btnLanjutkan.onClick.RemoveListener(OpenLanjutkanPopup);
+            btnLanjutkan.onClick.AddListener(OpenLanjutkanPopup);
+        }
+
+        if (btnKonfirmasiLanjutkan != null)
+            btnKonfirmasiLanjutkan.onClick.AddListener(OnConfirmLanjutkanClicked);
+
+        if (btnKembaliLanjutkan != null)
+            btnKembaliLanjutkan.onClick.AddListener(ShowMainMenu);
+    }
+
+    private void SetupExitConfirmPopup()
+    {
+        if (btnExitYes != null)
+            btnExitYes.onClick.AddListener(ExecuteQuitGame);
+
+        if (btnExitNo != null)
+            btnExitNo.onClick.AddListener(ShowMainMenu);
     }
 
     private void OnWarungNameChanged(string _)
@@ -238,16 +366,57 @@ public class MainMenuUI : MonoBehaviour
         StartGame();
     }
 
-    private void SwitchPanel(GameObject activePanel)
+    private void OnConfirmLanjutkanClicked()
     {
+        if (!WarungSaveData.HasSaveData())
+        {
+            RefreshLanjutkanPopup();
+            return;
+        }
+
+        StartGame();
+    }
+
+    private void RefreshLanjutkanPopup()
+    {
+        bool hasSave = WarungSaveData.HasSaveData();
+
+        if (txtLanjutkanInfo != null)
+        {
+            if (hasSave)
+            {
+                string nama = WarungSaveData.GetWarungName();
+                int uang = WarungSaveData.GetSavedMoney();
+                txtLanjutkanInfo.text =
+                    $"Warung: <b>{nama}</b>\nKas Tersimpan: Rp {uang.ToString("N0", Indo)}";
+            }
+            else
+            {
+                txtLanjutkanInfo.text =
+                    "Belum ada permainan tersimpan.\nPilih <b>Buka Warung</b> untuk memulai permainan baru.";
+            }
+        }
+
+        if (btnKonfirmasiLanjutkan != null)
+            btnKonfirmasiLanjutkan.interactable = hasSave;
+    }
+
+    private void SwitchPanel(GameObject activePanel, bool keepMainMenuVisible = true)
+    {
+        bool showMainMenu = activePanel == panelMainMenu ||
+            (keepMainMenuVisible && activePanel != panelLoading);
+
         if (panelMainMenu != null)
-            panelMainMenu.SetActive(panelMainMenu == activePanel);
+            panelMainMenu.SetActive(showMainMenu);
 
         if (panelBukaWarung != null)
             panelBukaWarung.SetActive(panelBukaWarung == activePanel);
 
         if (panelOverwriteConfirm != null)
             panelOverwriteConfirm.SetActive(false);
+
+        if (panelLanjutkan != null)
+            panelLanjutkan.SetActive(panelLanjutkan == activePanel);
 
         if (panelStartOptions != null)
             panelStartOptions.SetActive(panelStartOptions == activePanel);
@@ -257,6 +426,9 @@ public class MainMenuUI : MonoBehaviour
 
         if (panelSettings != null)
             panelSettings.SetActive(panelSettings == activePanel);
+
+        if (panelExitConfirm != null)
+            panelExitConfirm.SetActive(panelExitConfirm == activePanel);
 
         if (panelLoading != null)
             panelLoading.SetActive(panelLoading == activePanel);
@@ -273,7 +445,7 @@ public class MainMenuUI : MonoBehaviour
     {
         if (panelBukaWarung != null)
         {
-            SwitchPanel(panelBukaWarung);
+            SwitchPanel(panelBukaWarung, true);
             ClearBukaWarungError();
             if (inputNamaWarung != null)
             {
@@ -283,7 +455,21 @@ public class MainMenuUI : MonoBehaviour
             return;
         }
 
-        SwitchPanel(panelStartOptions);
+        SwitchPanel(panelStartOptions, true);
+    }
+
+    // LANJUTKAN
+    public void OpenLanjutkanPopup()
+    {
+        if (panelLanjutkan != null)
+        {
+            RefreshLanjutkanPopup();
+            SwitchPanel(panelLanjutkan, true);
+            return;
+        }
+
+        if (WarungSaveData.HasSaveData())
+            StartGame();
     }
 
     // TUTORIAL
@@ -291,7 +477,7 @@ public class MainMenuUI : MonoBehaviour
     {
         tutorialPage = 0;
         RefreshTutorialPage();
-        SwitchPanel(panelTutorial);
+        SwitchPanel(panelTutorial, true);
     }
 
     public void BackFromTutorial()
@@ -302,7 +488,7 @@ public class MainMenuUI : MonoBehaviour
     // PENGATURAN
     public void ShowSettings()
     {
-        SwitchPanel(panelSettings);
+        SwitchPanel(panelSettings, true);
     }
 
     public void BackFromSettings()
@@ -335,7 +521,7 @@ public class MainMenuUI : MonoBehaviour
 
     private IEnumerator LoadSceneAsyncRoutine(string targetScene)
     {
-        SwitchPanel(panelLoading);
+        SwitchPanel(panelLoading, false);
         if (loadingProgressBar != null) loadingProgressBar.value = 0f;
         if (txtLoadingStatus != null) txtLoadingStatus.text = "Membuka Warung... 0%";
 
@@ -368,8 +554,19 @@ public class MainMenuUI : MonoBehaviour
         loadingRoutine = null;
     }
 
-    // KELUAR
+    // KELUAR (dipanggil oleh BTN_Keluar: buka konfirmasi jika tersedia)
     public void QuitGame()
+    {
+        if (panelExitConfirm != null)
+        {
+            SwitchPanel(panelExitConfirm, true);
+            return;
+        }
+
+        ExecuteQuitGame();
+    }
+
+    public void ExecuteQuitGame()
     {
         Debug.Log("Keluar dari Warung Simulator");
 
@@ -387,8 +584,18 @@ public class MainMenuUI : MonoBehaviour
         if (btnOverwriteYes != null) btnOverwriteYes.onClick.RemoveListener(ConfirmOverwriteAndStart);
         if (btnOverwriteNo != null) btnOverwriteNo.onClick.RemoveListener(CancelOverwriteConfirm);
         if (inputNamaWarung != null) inputNamaWarung.onValueChanged.RemoveListener(OnWarungNameChanged);
+
+        if (btnLanjutkan != null) btnLanjutkan.onClick.RemoveListener(OpenLanjutkanPopup);
+        if (btnKonfirmasiLanjutkan != null) btnKonfirmasiLanjutkan.onClick.RemoveListener(OnConfirmLanjutkanClicked);
+        if (btnKembaliLanjutkan != null) btnKembaliLanjutkan.onClick.RemoveListener(ShowMainMenu);
+
+        if (btnExitYes != null) btnExitYes.onClick.RemoveListener(ExecuteQuitGame);
+        if (btnExitNo != null) btnExitNo.onClick.RemoveListener(ShowMainMenu);
+
+        if (sliderMusicVolume != null) sliderMusicVolume.onValueChanged.RemoveListener(SetMusicVolume);
+        if (sliderSFXVolume != null) sliderSFXVolume.onValueChanged.RemoveListener(SetSFXVolume);
+
         if (tutorialNext != null) tutorialNext.onClick.RemoveListener(NextTutorialPage);
         if (tutorialPrevious != null) tutorialPrevious.onClick.RemoveListener(PreviousTutorialPage);
-        if (masterVolume != null) masterVolume.onValueChanged.RemoveListener(SetMasterVolume);
     }
 }

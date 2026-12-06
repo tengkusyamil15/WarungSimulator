@@ -1,12 +1,13 @@
 # NEXT TASKS — MainMenu Completion
 
-1. **Jalankan di Unity Editor**:
-   - Buka `MainMenu.unity`, jalankan `Warung Simulator > MainMenu > Setup Popup Buka Warung & Loading`, uji alur Buka Warung ("Warung Budi") -> Loading Screen -> `MainScene` di Play Mode, lalu simpan `MainMenu.unity`.
-2. **Popup Lanjutkan**:
-   - Gunakan aset `Pop up - Lanjutkan`, integrasikan dengan `WarungSaveData.HasSaveData()` (tampilkan feedback jika belum ada save, dan muat ke Loading Screen -> `MainScene` jika ada save).
-3. **Popup Pengaturan**:
-   - Gunakan sub-sprite `Pop up - Pengaturan` mengikuti referensi `Pop Up Menu_Pengaturan_Contoh Implementasi.png` (slider volume terhubung ke `AudioManager`, sensitivitas mouse, simpan ke `PlayerPrefs`).
-4. **Popup Keluar**:
-   - Gunakan sub-sprite `Pop up Keluar`, buat konfirmasi Ya (`Application.Quit()`) dan Tidak.
-5. **BootScene & Audio Menu**:
-   - Hubungkan `BootScene` -> `MainMenu` di Build Settings dan aktifkan BGM + SFX hover/click di `MainMenu`.
+> **Batasan Tim:** Folder `Assets/_WarungSimulator/Art/Sprites/UI Gameplay/` dan `MainScene.unity` ditangani oleh anggota tim lain — jangan diubah selama pengerjaan MainMenu.
+
+1. **Jalankan di Unity Editor (`MainMenu.unity`)**:
+   - Jalankan `Warung Simulator > MainMenu > Setup Sisa MainMenu (Pengaturan, Lanjutkan, Keluar, Audio)`.
+   - Jika `Panel_BukaWarung` / `Panel_Loading` perlu disegarkan, jalankan juga `Setup Popup Buka Warung & Loading`.
+   - Uji seluruh alur di Play Mode (`Buka Warung`, `Lanjutkan`, `Pengaturan` slider Music & SFX, `Keluar`, BGM & SFX tombol), lalu simpan `MainMenu.unity`.
+2. **Integrasi `BootScene.unity`**:
+   - Tambahkan script transisi otomatis `BootScene -> MainMenu` dan daftarkan `BootScene.unity` di urutan 0 Build Profiles jika diperlukan.
+3. **Integrasi Save Gameplay (Tahap MainScene nanti setelah diizinkan tim)**:
+   - Hubungkan `WarungSaveData` dengan `MoneyManager`, `ProductUnlockManager`, dan `CustomerManager` serta tampilkan `WarungSaveData.GetWarungName()` di `UI Nama Warung`.
+

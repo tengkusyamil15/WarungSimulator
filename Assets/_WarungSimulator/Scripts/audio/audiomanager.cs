@@ -43,6 +43,12 @@ public class AudioManager : MonoBehaviour
     [Header("Debug Settings")]
     [SerializeField] private bool showDebugLog = true;
 
+    public const string KeyMusicVolume = "WarungSimulator_MusicVolume";
+    public const string KeySFXVolume = "WarungSimulator_SFXVolume";
+
+    public float MusicVolume => musicVolume;
+    public float SFXVolume => sfxVolume;
+
     // AudioSource dibuat otomatis.
     private AudioSource music;
     private AudioSource effects;
@@ -66,6 +72,14 @@ public class AudioManager : MonoBehaviour
         }
 
         Instance = this;
+
+        if (PlayerPrefs.HasKey(KeyMusicVolume))
+            musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMusicVolume, musicVolume));
+
+        if (PlayerPrefs.HasKey(KeySFXVolume))
+            sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeySFXVolume, sfxVolume));
+
+        PreloadSFX();
 
         effects = CreateSource(false, sfxVolume);
 
@@ -447,6 +461,7 @@ private void PreloadSFX()
     public void SetMusicVolume(float value)
     {
         musicVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(KeyMusicVolume, musicVolume);
 
         if (music != null)
             music.volume = musicVolume;
@@ -455,6 +470,7 @@ private void PreloadSFX()
     public void SetSFXVolume(float value)
     {
         sfxVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(KeySFXVolume, sfxVolume);
 
         if (effects != null)
             effects.volume = sfxVolume;

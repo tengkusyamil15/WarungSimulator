@@ -8,39 +8,34 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Editor utility untuk membangun Panel_BukaWarung dan Panel_Loading di MainMenu.unity
-/// menggunakan sub-sprite hasil slice milik user tanpa mengubah .meta atau UI lama.
+/// Editor utility untuk membangun dan merapikan popup MainMenu.unity
+/// menggunakan sub-sprite hasil slice milik user tanpa mengubah .meta atau UI pertama.
 /// </summary>
 public static class WarungMainMenuPopupEditor
 {
     private const string BukaWarungTexturePath =
         "Assets/_WarungSimulator/Art/Sprites/MainMenu/Pop up - Buka Toko/Pop Up Menu_Buka Warung_Tanpa Nama.png";
-
     private const string BukaWarungSubSpriteName = "Pop Up Menu_Buka Warung_Tanpa Nama_0";
+
+    private const string LanjutkanTexturePath =
+        "Assets/_WarungSimulator/Art/Sprites/MainMenu/Pop up - Lanjutkan/Pop Up Menu_Lanjutkan.png";
+
+    private const string KeluarTexturePath =
+        "Assets/_WarungSimulator/Art/Sprites/MainMenu/Pop up Keluar/Pop Up Menu_Keluar_No Text.png";
+    private const string KeluarSubSpriteName = "Pop Up Menu_Keluar_No Text_0";
+
+    private const string BgmClipPath =
+        "Assets/_WarungSimulator/Audio/SFX/xtremefreddy-game-music-loop-6-144641.mp3";
+    private const string ClickClipPath =
+        "Assets/_WarungSimulator/Audio/SFX/creatorshome-mouse-click-331781.mp3";
+    private const string HoverClipPath =
+        "Assets/_WarungSimulator/Audio/SFX/47313572-ui-sounds-pack-4-9-359736.mp3";
 
     [MenuItem("Warung Simulator/MainMenu/Setup Popup Buka Warung & Loading")]
     public static void SetupPopupBukaWarungAndLoading()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode)
-        {
-            Debug.LogWarning("[MAINMENU SETUP] Keluar dari Play Mode terlebih dahulu.");
+        if (!TryGetMainMenuContext(out Scene scene, out Canvas canvas, out MainMenuUI menuUI))
             return;
-        }
-
-        Scene scene = SceneManager.GetActiveScene();
-        if (!scene.IsValid() || !string.Equals(scene.name, "MainMenu", StringComparison.OrdinalIgnoreCase))
-        {
-            Debug.LogError("[MAINMENU SETUP] Buka scene MainMenu.unity terlebih dahulu. Scene aktif: " + scene.name);
-            return;
-        }
-
-        Canvas canvas = FindObjectInScene<Canvas>(scene, "Canvas_MainMenu");
-        MainMenuUI menuUI = FindAnyInScene<MainMenuUI>(scene);
-        if (canvas == null || menuUI == null)
-        {
-            Debug.LogError("[MAINMENU SETUP] Canvas_MainMenu atau MainMenuUI tidak ditemukan di scene MainMenu.");
-            return;
-        }
 
         Sprite bukuNotaSprite = LoadSubSprite(BukaWarungTexturePath, BukaWarungSubSpriteName);
         if (bukuNotaSprite == null)
@@ -51,7 +46,7 @@ public static class WarungMainMenuPopupEditor
 
         if (!EditorUtility.DisplayDialog(
             "Setup Popup Buka Warung & Loading",
-            "Buat atau perbarui Panel_BukaWarung (Input Nama Warung, Validasi, Konfirmasi, Kembali, Konfirmasi Timpa Save) dan Panel_Loading pada Canvas_MainMenu?\n\n" +
+            "Buat atau perbarui Panel_BukaWarung dan Panel_Loading pada Canvas_MainMenu?\n\n" +
             "UI MainMenu lama, file .meta sprite, dan MainScene.unity tidak akan diubah.",
             "Terapkan",
             "Batal"))
@@ -60,166 +55,531 @@ public static class WarungMainMenuPopupEditor
         }
 
         TMP_FontAsset sharedFont = ResolveMainMenuFont(canvas);
-
         Undo.IncrementCurrentGroup();
         int undoGroup = Undo.GetCurrentGroup();
         Undo.SetCurrentGroupName("Setup Popup Buka Warung & Loading");
 
         try
         {
-            // 1. Panel_BukaWarung
-            GameObject panelGo = FindOrCreateUIObject("Panel_BukaWarung", canvas.transform);
-            RectTransform panelRt = EnsureStretchFull(panelGo);
-            Image backdrop = EnsureComponent<Image>(panelGo);
-            Undo.RecordObject(backdrop, "Configure BukaWarung backdrop");
-            backdrop.sprite = null;
-            backdrop.color = new Color(0f, 0f, 0f, 0.65f);
-            backdrop.raycastTarget = true;
-
-            // 2. IMG_BukuNota (rasio asli sub-sprite 1528x2124 -> 540x750)
-            GameObject notaGo = FindOrCreateUIObject("IMG_BukuNota", panelRt);
-            RectTransform notaRt = EnsureRect(notaGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 35f), new Vector2(540f, 750f));
-            Image notaImg = EnsureComponent<Image>(notaGo);
-            Undo.RecordObject(notaImg, "Configure Buku Nota sprite");
-            notaImg.sprite = bukuNotaSprite;
-            notaImg.preserveAspect = true;
-            notaImg.color = Color.white;
-            notaImg.raycastTarget = true;
-
-            // 3. Input_NamaWarung tepat di area kotak putih bergaris Buku Nota
-            GameObject inputGo = FindOrCreateUIObject("Input_NamaWarung", notaRt);
-            RectTransform inputRt = EnsureRect(inputGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -185f), new Vector2(375f, 60f));
-            Image inputBg = EnsureComponent<Image>(inputGo);
-            Undo.RecordObject(inputBg, "Configure Input background");
-            inputBg.color = new Color(1f, 1f, 1f, 0.01f);
-
-            TMP_InputField inputField = EnsureComponent<TMP_InputField>(inputGo);
-            GameObject textAreaGo = FindOrCreateUIObject("Text Area", inputRt);
-            RectTransform textAreaRt = EnsureStretchFull(textAreaGo, 8f, 8f, 4f, 4f);
-            EnsureComponent<RectMask2D>(textAreaGo);
-
-            GameObject placeholderGo = FindOrCreateUIObject("Placeholder", textAreaRt);
-            EnsureStretchFull(placeholderGo);
-            TextMeshProUGUI placeholderTmp = EnsureComponent<TextMeshProUGUI>(placeholderGo);
-            ConfigureTmp(placeholderTmp, "Contoh: Warung Budi...", 24f, new Color(0.35f, 0.35f, 0.35f, 0.75f),
-                TextAlignmentOptions.MidlineLeft, sharedFont, FontStyles.Italic);
-
-            GameObject inputTextGo = FindOrCreateUIObject("Text", textAreaRt);
-            EnsureStretchFull(inputTextGo);
-            TextMeshProUGUI inputTmp = EnsureComponent<TextMeshProUGUI>(inputTextGo);
-            ConfigureTmp(inputTmp, string.Empty, 26f, new Color(0.12f, 0.12f, 0.12f, 1f),
-                TextAlignmentOptions.MidlineLeft, sharedFont, FontStyles.Bold);
-
-            Undo.RecordObject(inputField, "Configure TMP_InputField");
-            inputField.textViewport = textAreaRt;
-            inputField.textComponent = inputTmp;
-            inputField.placeholder = placeholderTmp;
-            inputField.characterLimit = 28;
-            inputField.lineType = TMP_InputField.LineType.SingleLine;
-
-            // 4. TXT_ErrorNamaWarung
-            GameObject errorGo = FindOrCreateUIObject("TXT_ErrorNamaWarung", panelRt);
-            EnsureRect(errorGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -368f), new Vector2(540f, 38f));
-            TextMeshProUGUI errorTmp = EnsureComponent<TextMeshProUGUI>(errorGo);
-            ConfigureTmp(errorTmp, string.Empty, 22f, new Color(1f, 0.35f, 0.35f, 1f),
-                TextAlignmentOptions.Center, sharedFont, FontStyles.Bold);
-            errorGo.SetActive(false);
-
-            // 5. Tombol Konfirmasi & Kembali di bawah Buku Nota
-            Button btnKonfirmasi = EnsureStyledButton(
-                "BTN_KonfirmasiBukaWarung", panelRt, new Vector2(130f, -430f), new Vector2(230f, 62f),
-                "Buka Warung", new Color(0.18f, 0.52f, 0.24f, 1f), sharedFont);
-
-            Button btnKembali = EnsureStyledButton(
-                "BTN_KembaliBukaWarung", panelRt, new Vector2(-130f, -430f), new Vector2(210f, 62f),
-                "Kembali", new Color(0.45f, 0.28f, 0.20f, 1f), sharedFont);
-
-            // 6. Panel_OverwriteConfirm
-            GameObject overwriteGo = FindOrCreateUIObject("Panel_OverwriteConfirm", panelRt);
-            EnsureStretchFull(overwriteGo);
-            Image overwriteBackdrop = EnsureComponent<Image>(overwriteGo);
-            Undo.RecordObject(overwriteBackdrop, "Configure Overwrite backdrop");
-            overwriteBackdrop.color = new Color(0f, 0f, 0f, 0.72f);
-
-            GameObject dialogBox = FindOrCreateUIObject("Box_Overwrite", overwriteGo.transform);
-            RectTransform dialogRt = EnsureRect(dialogBox, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(620f, 300f));
-            Image dialogImg = EnsureComponent<Image>(dialogBox);
-            Undo.RecordObject(dialogImg, "Configure Overwrite box");
-            dialogImg.color = new Color(0.96f, 0.94f, 0.88f, 1f);
-
-            GameObject msgGo = FindOrCreateUIObject("TXT_OverwriteMessage", dialogRt);
-            EnsureRect(msgGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 45f), new Vector2(540f, 130f));
-            TextMeshProUGUI msgTmp = EnsureComponent<TextMeshProUGUI>(msgGo);
-            ConfigureTmp(msgTmp,
-                "Data permainan sebelumnya ditemukan.\nMemulai warung baru akan menimpa data lama.\n\nLanjutkan?",
-                24f, new Color(0.15f, 0.12f, 0.10f, 1f), TextAlignmentOptions.Center, sharedFont, FontStyles.Bold);
-
-            Button btnOverwriteYes = EnsureStyledButton(
-                "BTN_OverwriteYa", dialogRt, new Vector2(125f, -85f), new Vector2(210f, 58f),
-                "Ya, Mulai Baru", new Color(0.75f, 0.22f, 0.18f, 1f), sharedFont);
-
-            Button btnOverwriteNo = EnsureStyledButton(
-                "BTN_OverwriteBatal", dialogRt, new Vector2(-125f, -85f), new Vector2(190f, 58f),
-                "Batal", new Color(0.32f, 0.32f, 0.32f, 1f), sharedFont);
-
-            overwriteGo.SetActive(false);
-            panelGo.SetActive(false);
-
-            // 7. Panel_Loading (Loading Screen Async menuju MainScene)
-            GameObject loadingGo = FindOrCreateUIObject("Panel_Loading", canvas.transform);
-            EnsureStretchFull(loadingGo);
-            Image loadingBg = EnsureComponent<Image>(loadingGo);
-            Undo.RecordObject(loadingBg, "Configure Loading backdrop");
-            loadingBg.color = new Color(0.08f, 0.08f, 0.08f, 0.95f);
-
-            GameObject loadingTitleGo = FindOrCreateUIObject("TXT_LoadingTitle", loadingGo.transform);
-            EnsureRect(loadingTitleGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 70f), new Vector2(700f, 70f));
-            TextMeshProUGUI loadingTitleTmp = EnsureComponent<TextMeshProUGUI>(loadingTitleGo);
-            ConfigureTmp(loadingTitleTmp, "WARUNG SIMULATOR", 42f, Color.white,
-                TextAlignmentOptions.Center, sharedFont, FontStyles.Bold);
-
-            GameObject statusGo = FindOrCreateUIObject("TXT_LoadingStatus", loadingGo.transform);
-            EnsureRect(statusGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -65f), new Vector2(600f, 45f));
-            TextMeshProUGUI statusTmp = EnsureComponent<TextMeshProUGUI>(statusGo);
-            ConfigureTmp(statusTmp, "Membuka Warung... 0%", 24f, new Color(0.9f, 0.9f, 0.9f, 1f),
-                TextAlignmentOptions.Center, sharedFont, FontStyles.Normal);
-
-            Slider progressSlider = EnsureProgressBar("ProgressBar_Loading", loadingGo.transform,
-                new Vector2(0f, -15f), new Vector2(640f, 28f));
-
-            loadingGo.SetActive(false);
-
-            // 8. Hubungkan referensi ke MainMenuUI
-            Undo.RecordObject(menuUI, "Assign Popup Buka Warung & Loading references");
-            var so = new SerializedObject(menuUI);
-            so.FindProperty("panelBukaWarung").objectReferenceValue = panelGo;
-            so.FindProperty("inputNamaWarung").objectReferenceValue = inputField;
-            so.FindProperty("txtBukaWarungError").objectReferenceValue = errorTmp;
-            so.FindProperty("btnKonfirmasiBukaWarung").objectReferenceValue = btnKonfirmasi;
-            so.FindProperty("btnKembaliBukaWarung").objectReferenceValue = btnKembali;
-            so.FindProperty("panelOverwriteConfirm").objectReferenceValue = overwriteGo;
-            so.FindProperty("btnOverwriteYes").objectReferenceValue = btnOverwriteYes;
-            so.FindProperty("btnOverwriteNo").objectReferenceValue = btnOverwriteNo;
-            so.FindProperty("panelLoading").objectReferenceValue = loadingGo;
-            so.FindProperty("loadingProgressBar").objectReferenceValue = progressSlider;
-            so.FindProperty("txtLoadingStatus").objectReferenceValue = statusTmp;
-            so.ApplyModifiedProperties();
-            EditorUtility.SetDirty(menuUI);
-
+            BuildBukaWarungAndLoading(canvas, menuUI, bukuNotaSprite, sharedFont);
             EditorSceneManager.MarkSceneDirty(scene);
-            Debug.Log("[MAINMENU SETUP] Panel_BukaWarung & Panel_Loading berhasil dibuat. Uji di Play Mode lalu simpan MainMenu.unity.");
+            Debug.Log("[MAINMENU SETUP] Panel_BukaWarung & Panel_Loading selesai. Simpan MainMenu.unity setelah Playtest.");
         }
         finally
         {
             Undo.CollapseUndoOperations(undoGroup);
         }
+    }
+
+    [MenuItem("Warung Simulator/MainMenu/Setup Sisa MainMenu (Pengaturan, Lanjutkan, Keluar, Audio)")]
+    public static void SetupRemainingMainMenu()
+    {
+        if (!TryGetMainMenuContext(out Scene scene, out Canvas canvas, out MainMenuUI menuUI))
+            return;
+
+        Sprite lanjutkanSprite = LoadSingleOrBestSprite(LanjutkanTexturePath);
+        Sprite keluarSprite = LoadSubSprite(KeluarTexturePath, KeluarSubSpriteName);
+
+        if (lanjutkanSprite == null || keluarSprite == null)
+        {
+            Debug.LogError("[MAINMENU SETUP] Sprite Pop Up Menu_Lanjutkan atau Pop Up Menu_Keluar_No Text tidak ditemukan.");
+            return;
+        }
+
+        if (!EditorUtility.DisplayDialog(
+            "Setup Sisa MainMenu",
+            "Akan melakukan:\n" +
+            "1. Perbaiki Slider & Raycast Target pada panel Pengaturan (desain tetap dipertahankan)\n" +
+            "2. Setup Panel_Lanjutkan (pakai Pop Up Menu_Lanjutkan)\n" +
+            "3. Setup Panel_ExitConfirm (pakai Pop Up Menu_Keluar_No Text)\n" +
+            "4. Setup AudioManager di MainMenu + nonaktifkan FreeCamera di Main Camera\n\n" +
+            "File .meta sprite dan MainScene.unity tidak diubah.",
+            "Terapkan",
+            "Batal"))
+        {
+            return;
+        }
+
+        TMP_FontAsset sharedFont = ResolveMainMenuFont(canvas);
+        Undo.IncrementCurrentGroup();
+        int undoGroup = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Setup Sisa MainMenu");
+
+        try
+        {
+            var so = new SerializedObject(menuUI);
+
+            FixSettingsPanel(canvas, menuUI, so);
+            BuildLanjutkanPanel(canvas, so, lanjutkanSprite, sharedFont);
+            BuildExitConfirmPanel(canvas, so, keluarSprite, sharedFont);
+            EnsureLoadingAtFront(canvas, so, sharedFont);
+            SetupAudioManagerInScene(scene);
+            DisableMainCameraFreeCamera(scene);
+
+            so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(menuUI);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            Debug.Log("[MAINMENU SETUP] Sisa MainMenu (Pengaturan, Lanjutkan, Keluar, AudioManager) berhasil dikonfigurasi. Uji di Play Mode lalu simpan MainMenu.unity.");
+        }
+        finally
+        {
+            Undo.CollapseUndoOperations(undoGroup);
+        }
+    }
+
+    private static void FixSettingsPanel(Canvas canvas, MainMenuUI menuUI, SerializedObject menuSO)
+    {
+        Transform settingsTf = canvas.transform.Find("Pengaturan") ?? canvas.transform.Find("Panel_Settings");
+        if (settingsTf == null)
+        {
+            Debug.LogWarning("[MAINMENU SETUP] Panel Pengaturan / Panel_Settings tidak ditemukan di Canvas_MainMenu.");
+            return;
+        }
+
+        GameObject settingsGo = settingsTf.gameObject;
+        menuSO.FindProperty("panelSettings").objectReferenceValue = settingsGo;
+
+        Image backdrop = settingsGo.GetComponent<Image>();
+        if (backdrop != null)
+        {
+            Undo.RecordObject(backdrop, "Ensure settings backdrop blocks behind");
+            backdrop.raycastTarget = true;
+        }
+
+        // Pastikan teks label di dalam Pengaturan tidak memblokir drag slider
+        foreach (TMP_Text tmp in settingsGo.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (tmp.GetComponentInParent<Button>() == null)
+            {
+                Undo.RecordObject(tmp, "Disable label raycastTarget");
+                tmp.raycastTarget = false;
+                EditorUtility.SetDirty(tmp);
+            }
+        }
+
+        // Pastikan semua Graphic dekorasi pada Papan tidak menutupi raycast slider secara keliru
+        Slider[] sliders = settingsGo.GetComponentsInChildren<Slider>(true);
+        Slider musicSlider = FindByNames(sliders, "Slider_Music", "Slider_MasterVolume") ?? (sliders.Length > 0 ? sliders[0] : null);
+        Slider sfxSlider = FindByNames(sliders, "Slider_SFX", "Slider_MasterVolume (1)") ?? (sliders.Length > 1 ? sliders[1] : null);
+
+        if (musicSlider != null)
+        {
+            RepairSlider(musicSlider, "Slider_Music");
+            menuSO.FindProperty("sliderMusicVolume").objectReferenceValue = musicSlider;
+        }
+
+        if (sfxSlider != null)
+        {
+            RepairSlider(sfxSlider, "Slider_SFX");
+            menuSO.FindProperty("sliderSFXVolume").objectReferenceValue = sfxSlider;
+        }
+
+        // Pastikan BTN_Back bisa diklik & tidak memblokir area slider
+        Button backBtn = settingsGo.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name.Contains("Back"));
+        if (backBtn != null && backBtn.targetGraphic != null)
+        {
+            Undo.RecordObject(backBtn.targetGraphic, "Ensure BTN_Back raycast");
+            backBtn.targetGraphic.raycastTarget = true;
+        }
+
+        // Pastikan Pengaturan berada di depan Panel_MainMenu
+        Transform mainMenuTf = canvas.transform.Find("Panel_MainMenu");
+        if (mainMenuTf != null && settingsTf.GetSiblingIndex() <= mainMenuTf.GetSiblingIndex())
+            settingsTf.SetSiblingIndex(mainMenuTf.GetSiblingIndex() + 1);
+
+        settingsGo.SetActive(false);
+    }
+
+    private static void RepairSlider(Slider slider, string preferredName)
+    {
+        Undo.RecordObject(slider.gameObject, "Rename slider");
+        slider.gameObject.name = preferredName;
+
+        Undo.RecordObject(slider, "Repair slider settings");
+        slider.interactable = true;
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+
+        Transform handleArea = slider.transform.Find("Handle Slide Area");
+        if (handleArea != null)
+        {
+            var areaRt = handleArea as RectTransform;
+            if (areaRt != null)
+            {
+                Undo.RecordObject(areaRt, "Fix Handle Slide Area rect");
+                areaRt.anchorMin = Vector2.zero;
+                areaRt.anchorMax = Vector2.one;
+                areaRt.offsetMin = new Vector2(10f, 0f);
+                areaRt.offsetMax = new Vector2(-10f, 0f);
+            }
+
+            Transform handle = handleArea.Find("Handle");
+            if (handle != null)
+            {
+                var handleRt = handle as RectTransform;
+                if (handleRt != null)
+                    slider.handleRect = handleRt;
+
+                Image handleImg = handle.GetComponent<Image>();
+                if (handleImg != null)
+                {
+                    Undo.RecordObject(handleImg, "Fix Handle raycast");
+                    handleImg.raycastTarget = true;
+                    slider.targetGraphic = handleImg;
+                }
+            }
+        }
+
+        Transform fillArea = slider.transform.Find("Fill Area");
+        if (fillArea != null)
+        {
+            Transform fill = fillArea.Find("Fill");
+            if (fill != null && fill is RectTransform fillRt)
+                slider.fillRect = fillRt;
+        }
+
+        // Pastikan slider dirender di atas sibling teks di parent-nya
+        slider.transform.SetAsLastSibling();
+        EditorUtility.SetDirty(slider);
+    }
+
+    private static void BuildLanjutkanPanel(Canvas canvas, SerializedObject menuSO, Sprite lanjutkanSprite, TMP_FontAsset sharedFont)
+    {
+        GameObject panelGo = FindOrCreateUIObject("Panel_Lanjutkan", canvas.transform);
+        RectTransform panelRt = EnsureStretchFull(panelGo);
+        Image backdrop = EnsureComponent<Image>(panelGo);
+        Undo.RecordObject(backdrop, "Configure Lanjutkan backdrop");
+        backdrop.sprite = null;
+        backdrop.color = new Color(0f, 0f, 0f, 0.65f);
+        backdrop.raycastTarget = true;
+
+        GameObject cardGo = FindOrCreateUIObject("IMG_ProgresCard", panelRt);
+        RectTransform cardRt = EnsureRect(cardGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, 20f), new Vector2(820f, 520f));
+        Image cardImg = EnsureComponent<Image>(cardGo);
+        Undo.RecordObject(cardImg, "Configure Lanjutkan card sprite");
+        cardImg.sprite = lanjutkanSprite;
+        cardImg.preserveAspect = true;
+        cardImg.color = Color.white;
+        cardImg.raycastTarget = true;
+
+        GameObject infoGo = FindOrCreateUIObject("TXT_LanjutkanInfo", cardRt);
+        EnsureRect(infoGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(30f, -10f), new Vector2(460f, 180f));
+        TextMeshProUGUI infoTmp = EnsureComponent<TextMeshProUGUI>(infoGo);
+        ConfigureTmp(infoTmp, "Belum ada permainan tersimpan.", 26f, new Color(0.15f, 0.15f, 0.15f, 1f),
+            TextAlignmentOptions.Center, sharedFont, FontStyles.Normal);
+
+        Button btnConfirm = EnsureStyledButton(
+            "BTN_KonfirmasiLanjutkan", cardRt, new Vector2(140f, -155f), new Vector2(210f, 58f),
+            "Lanjutkan", new Color(0.18f, 0.52f, 0.24f, 1f), sharedFont);
+
+        Button btnBack = EnsureStyledButton(
+            "BTN_KembaliLanjutkan", cardRt, new Vector2(-100f, -155f), new Vector2(190f, 58f),
+            "Kembali", new Color(0.45f, 0.28f, 0.20f, 1f), sharedFont);
+
+        panelGo.SetActive(false);
+
+        menuSO.FindProperty("panelLanjutkan").objectReferenceValue = panelGo;
+        menuSO.FindProperty("txtLanjutkanInfo").objectReferenceValue = infoTmp;
+        menuSO.FindProperty("btnKonfirmasiLanjutkan").objectReferenceValue = btnConfirm;
+        menuSO.FindProperty("btnKembaliLanjutkan").objectReferenceValue = btnBack;
+    }
+
+    private static void BuildExitConfirmPanel(Canvas canvas, SerializedObject menuSO, Sprite keluarSprite, TMP_FontAsset sharedFont)
+    {
+        GameObject panelGo = FindOrCreateUIObject("Panel_ExitConfirm", canvas.transform);
+        RectTransform panelRt = EnsureStretchFull(panelGo);
+        Image backdrop = EnsureComponent<Image>(panelGo);
+        Undo.RecordObject(backdrop, "Configure Exit backdrop");
+        backdrop.sprite = null;
+        backdrop.color = new Color(0f, 0f, 0f, 0.65f);
+        backdrop.raycastTarget = true;
+
+        // Rasio asli sub-sprite Pop Up Menu_Keluar_No Text_0 = 2185 x 1832
+        GameObject boardGo = FindOrCreateUIObject("IMG_PapanKeluar", panelRt);
+        RectTransform boardRt = EnsureRect(boardGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, 40f), new Vector2(760f, 637f));
+        Image boardImg = EnsureComponent<Image>(boardGo);
+        Undo.RecordObject(boardImg, "Configure Exit board sprite");
+        boardImg.sprite = keluarSprite;
+        boardImg.preserveAspect = true;
+        boardImg.color = Color.white;
+        boardImg.raycastTarget = true;
+
+        GameObject titleGo = FindOrCreateUIObject("TXT_ExitQuestion", boardRt);
+        EnsureRect(titleGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, -45f), new Vector2(540f, 90f));
+        TextMeshProUGUI titleTmp = EnsureComponent<TextMeshProUGUI>(titleGo);
+        ConfigureTmp(titleTmp, "Yakin Keluar?", 46f, new Color(0.12f, 0.10f, 0.08f, 1f),
+            TextAlignmentOptions.Center, sharedFont, FontStyles.Bold);
+
+        Button btnYes = EnsureStyledButton(
+            "BTN_ExitYa", boardRt, new Vector2(-140f, -170f), new Vector2(180f, 64f),
+            "Ya", new Color(0.72f, 0.20f, 0.16f, 1f), sharedFont);
+
+        Button btnNo = EnsureStyledButton(
+            "BTN_ExitTidak", boardRt, new Vector2(140f, -170f), new Vector2(180f, 64f),
+            "Tidak", new Color(0.24f, 0.45f, 0.26f, 1f), sharedFont);
+
+        panelGo.SetActive(false);
+
+        menuSO.FindProperty("panelExitConfirm").objectReferenceValue = panelGo;
+        menuSO.FindProperty("btnExitYes").objectReferenceValue = btnYes;
+        menuSO.FindProperty("btnExitNo").objectReferenceValue = btnNo;
+    }
+
+    private static void EnsureLoadingAtFront(Canvas canvas, SerializedObject menuSO, TMP_FontAsset sharedFont)
+    {
+        Transform existingLoading = canvas.transform.Find("Panel_Loading");
+        if (existingLoading != null)
+        {
+            existingLoading.SetAsLastSibling();
+            return;
+        }
+
+        GameObject loadingGo = CreateLoadingPanel(canvas.transform, sharedFont, out Slider progressSlider, out TextMeshProUGUI statusTmp);
+        menuSO.FindProperty("panelLoading").objectReferenceValue = loadingGo;
+        menuSO.FindProperty("loadingProgressBar").objectReferenceValue = progressSlider;
+        menuSO.FindProperty("txtLoadingStatus").objectReferenceValue = statusTmp;
+    }
+
+    private static void SetupAudioManagerInScene(Scene scene)
+    {
+        AudioManager existing = FindAnyInScene<AudioManager>(scene);
+        if (existing == null)
+        {
+            var go = new GameObject("AudioManager");
+            Undo.RegisterCreatedObjectUndo(go, "Create AudioManager in MainMenu");
+            existing = Undo.AddComponent<AudioManager>(go);
+        }
+
+        AudioClip bgm = AssetDatabase.LoadAssetAtPath<AudioClip>(BgmClipPath);
+        AudioClip click = AssetDatabase.LoadAssetAtPath<AudioClip>(ClickClipPath);
+        AudioClip hover = AssetDatabase.LoadAssetAtPath<AudioClip>(HoverClipPath);
+
+        Undo.RecordObject(existing, "Assign MainMenu AudioClips");
+        var audioSO = new SerializedObject(existing);
+        if (bgm != null) audioSO.FindProperty("backgroundMusic").objectReferenceValue = bgm;
+        if (click != null) audioSO.FindProperty("buttonClick").objectReferenceValue = click;
+        if (hover != null) audioSO.FindProperty("buttonHover").objectReferenceValue = hover;
+        audioSO.ApplyModifiedProperties();
+        EditorUtility.SetDirty(existing);
+    }
+
+    private static void DisableMainCameraFreeCamera(Scene scene)
+    {
+        Camera cam = FindObjectInScene<Camera>(scene, "Main Camera");
+        if (cam == null) return;
+
+        foreach (MonoBehaviour mb in cam.GetComponents<MonoBehaviour>())
+        {
+            if (mb != null && mb.GetType().Name == "FreeCamera" && mb.enabled)
+            {
+                Undo.RecordObject(mb, "Disable FreeCamera in MainMenu");
+                mb.enabled = false;
+                EditorUtility.SetDirty(mb);
+            }
+        }
+    }
+
+    private static void BuildBukaWarungAndLoading(Canvas canvas, MainMenuUI menuUI, Sprite bukuNotaSprite, TMP_FontAsset sharedFont)
+    {
+        GameObject panelGo = FindOrCreateUIObject("Panel_BukaWarung", canvas.transform);
+        RectTransform panelRt = EnsureStretchFull(panelGo);
+        Image backdrop = EnsureComponent<Image>(panelGo);
+        Undo.RecordObject(backdrop, "Configure BukaWarung backdrop");
+        backdrop.sprite = null;
+        backdrop.color = new Color(0f, 0f, 0f, 0.65f);
+        backdrop.raycastTarget = true;
+
+        GameObject notaGo = FindOrCreateUIObject("IMG_BukuNota", panelRt);
+        RectTransform notaRt = EnsureRect(notaGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, 35f), new Vector2(540f, 750f));
+        Image notaImg = EnsureComponent<Image>(notaGo);
+        Undo.RecordObject(notaImg, "Configure Buku Nota sprite");
+        notaImg.sprite = bukuNotaSprite;
+        notaImg.preserveAspect = true;
+        notaImg.color = Color.white;
+        notaImg.raycastTarget = true;
+
+        GameObject inputGo = FindOrCreateUIObject("Input_NamaWarung", notaRt);
+        RectTransform inputRt = EnsureRect(inputGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, -185f), new Vector2(375f, 60f));
+        Image inputBg = EnsureComponent<Image>(inputGo);
+        Undo.RecordObject(inputBg, "Configure Input background");
+        inputBg.color = new Color(1f, 1f, 1f, 0.01f);
+
+        TMP_InputField inputField = EnsureComponent<TMP_InputField>(inputGo);
+        GameObject textAreaGo = FindOrCreateUIObject("Text Area", inputRt);
+        RectTransform textAreaRt = EnsureStretchFull(textAreaGo, 8f, 8f, 4f, 4f);
+        EnsureComponent<RectMask2D>(textAreaGo);
+
+        GameObject placeholderGo = FindOrCreateUIObject("Placeholder", textAreaRt);
+        EnsureStretchFull(placeholderGo);
+        TextMeshProUGUI placeholderTmp = EnsureComponent<TextMeshProUGUI>(placeholderGo);
+        ConfigureTmp(placeholderTmp, "Contoh: Warung Budi...", 24f, new Color(0.35f, 0.35f, 0.35f, 0.75f),
+            TextAlignmentOptions.MidlineLeft, sharedFont, FontStyles.Italic);
+
+        GameObject inputTextGo = FindOrCreateUIObject("Text", textAreaRt);
+        EnsureStretchFull(inputTextGo);
+        TextMeshProUGUI inputTmp = EnsureComponent<TextMeshProUGUI>(inputTextGo);
+        ConfigureTmp(inputTmp, string.Empty, 26f, new Color(0.12f, 0.12f, 0.12f, 1f),
+            TextAlignmentOptions.MidlineLeft, sharedFont, FontStyles.Bold);
+
+        Undo.RecordObject(inputField, "Configure TMP_InputField");
+        inputField.textViewport = textAreaRt;
+        inputField.textComponent = inputTmp;
+        inputField.placeholder = placeholderTmp;
+        inputField.characterLimit = 28;
+        inputField.lineType = TMP_InputField.LineType.SingleLine;
+
+        GameObject errorGo = FindOrCreateUIObject("TXT_ErrorNamaWarung", panelRt);
+        EnsureRect(errorGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, -368f), new Vector2(540f, 38f));
+        TextMeshProUGUI errorTmp = EnsureComponent<TextMeshProUGUI>(errorGo);
+        ConfigureTmp(errorTmp, string.Empty, 22f, new Color(1f, 0.35f, 0.35f, 1f),
+            TextAlignmentOptions.Center, sharedFont, FontStyles.Bold);
+        errorGo.SetActive(false);
+
+        Button btnKonfirmasi = EnsureStyledButton(
+            "BTN_KonfirmasiBukaWarung", panelRt, new Vector2(130f, -430f), new Vector2(230f, 62f),
+            "Buka Warung", new Color(0.18f, 0.52f, 0.24f, 1f), sharedFont);
+
+        Button btnKembali = EnsureStyledButton(
+            "BTN_KembaliBukaWarung", panelRt, new Vector2(-130f, -430f), new Vector2(210f, 62f),
+            "Kembali", new Color(0.45f, 0.28f, 0.20f, 1f), sharedFont);
+
+        GameObject overwriteGo = FindOrCreateUIObject("Panel_OverwriteConfirm", panelRt);
+        EnsureStretchFull(overwriteGo);
+        Image overwriteBackdrop = EnsureComponent<Image>(overwriteGo);
+        Undo.RecordObject(overwriteBackdrop, "Configure Overwrite backdrop");
+        overwriteBackdrop.color = new Color(0f, 0f, 0f, 0.72f);
+
+        GameObject dialogBox = FindOrCreateUIObject("Box_Overwrite", overwriteGo.transform);
+        RectTransform dialogRt = EnsureRect(dialogBox, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            Vector2.zero, new Vector2(620f, 300f));
+        Image dialogImg = EnsureComponent<Image>(dialogBox);
+        Undo.RecordObject(dialogImg, "Configure Overwrite box");
+        dialogImg.color = new Color(0.96f, 0.94f, 0.88f, 1f);
+
+        GameObject msgGo = FindOrCreateUIObject("TXT_OverwriteMessage", dialogRt);
+        EnsureRect(msgGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, 45f), new Vector2(540f, 130f));
+        TextMeshProUGUI msgTmp = EnsureComponent<TextMeshProUGUI>(msgGo);
+        ConfigureTmp(msgTmp,
+            "Data permainan sebelumnya ditemukan.\nMemulai warung baru akan menimpa data lama.\n\nLanjutkan?",
+            24f, new Color(0.15f, 0.12f, 0.10f, 1f), TextAlignmentOptions.Center, sharedFont, FontStyles.Bold);
+
+        Button btnOverwriteYes = EnsureStyledButton(
+            "BTN_OverwriteYa", dialogRt, new Vector2(125f, -85f), new Vector2(210f, 58f),
+            "Ya, Mulai Baru", new Color(0.75f, 0.22f, 0.18f, 1f), sharedFont);
+
+        Button btnOverwriteNo = EnsureStyledButton(
+            "BTN_OverwriteBatal", dialogRt, new Vector2(-125f, -85f), new Vector2(190f, 58f),
+            "Batal", new Color(0.32f, 0.32f, 0.32f, 1f), sharedFont);
+
+        overwriteGo.SetActive(false);
+        panelGo.SetActive(false);
+
+        GameObject loadingGo = CreateLoadingPanel(canvas.transform, sharedFont, out Slider progressSlider, out TextMeshProUGUI statusTmp);
+
+        Undo.RecordObject(menuUI, "Assign Popup Buka Warung & Loading references");
+        var so = new SerializedObject(menuUI);
+        so.FindProperty("panelBukaWarung").objectReferenceValue = panelGo;
+        so.FindProperty("inputNamaWarung").objectReferenceValue = inputField;
+        so.FindProperty("txtBukaWarungError").objectReferenceValue = errorTmp;
+        so.FindProperty("btnKonfirmasiBukaWarung").objectReferenceValue = btnKonfirmasi;
+        so.FindProperty("btnKembaliBukaWarung").objectReferenceValue = btnKembali;
+        so.FindProperty("panelOverwriteConfirm").objectReferenceValue = overwriteGo;
+        so.FindProperty("btnOverwriteYes").objectReferenceValue = btnOverwriteYes;
+        so.FindProperty("btnOverwriteNo").objectReferenceValue = btnOverwriteNo;
+        so.FindProperty("panelLoading").objectReferenceValue = loadingGo;
+        so.FindProperty("loadingProgressBar").objectReferenceValue = progressSlider;
+        so.FindProperty("txtLoadingStatus").objectReferenceValue = statusTmp;
+        so.ApplyModifiedProperties();
+        EditorUtility.SetDirty(menuUI);
+    }
+
+    private static GameObject CreateLoadingPanel(
+        Transform canvasTransform,
+        TMP_FontAsset sharedFont,
+        out Slider progressSlider,
+        out TextMeshProUGUI statusTmp)
+    {
+        GameObject loadingGo = FindOrCreateUIObject("Panel_Loading", canvasTransform);
+        EnsureStretchFull(loadingGo);
+        Image loadingBg = EnsureComponent<Image>(loadingGo);
+        Undo.RecordObject(loadingBg, "Configure Loading backdrop");
+        loadingBg.color = new Color(0.08f, 0.08f, 0.08f, 0.95f);
+
+        GameObject loadingTitleGo = FindOrCreateUIObject("TXT_LoadingTitle", loadingGo.transform);
+        EnsureRect(loadingTitleGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, 70f), new Vector2(700f, 70f));
+        TextMeshProUGUI loadingTitleTmp = EnsureComponent<TextMeshProUGUI>(loadingTitleGo);
+        ConfigureTmp(loadingTitleTmp, "WARUNG SIMULATOR", 42f, Color.white,
+            TextAlignmentOptions.Center, sharedFont, FontStyles.Bold);
+
+        GameObject statusGo = FindOrCreateUIObject("TXT_LoadingStatus", loadingGo.transform);
+        EnsureRect(statusGo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, -65f), new Vector2(600f, 45f));
+        statusTmp = EnsureComponent<TextMeshProUGUI>(statusGo);
+        ConfigureTmp(statusTmp, "Membuka Warung... 0%", 24f, new Color(0.9f, 0.9f, 0.9f, 1f),
+            TextAlignmentOptions.Center, sharedFont, FontStyles.Normal);
+
+        progressSlider = EnsureProgressBar("ProgressBar_Loading", loadingGo.transform,
+            new Vector2(0f, -15f), new Vector2(640f, 28f));
+
+        loadingGo.SetActive(false);
+        return loadingGo;
+    }
+
+    private static bool TryGetMainMenuContext(out Scene scene, out Canvas canvas, out MainMenuUI menuUI)
+    {
+        canvas = null;
+        menuUI = null;
+        scene = SceneManager.GetActiveScene();
+
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            Debug.LogWarning("[MAINMENU SETUP] Keluar dari Play Mode terlebih dahulu.");
+            return false;
+        }
+
+        if (!scene.IsValid() || !string.Equals(scene.name, "MainMenu", StringComparison.OrdinalIgnoreCase))
+        {
+            Debug.LogError("[MAINMENU SETUP] Buka scene MainMenu.unity terlebih dahulu. Scene aktif: " + scene.name);
+            return false;
+        }
+
+        canvas = FindObjectInScene<Canvas>(scene, "Canvas_MainMenu");
+        menuUI = FindAnyInScene<MainMenuUI>(scene);
+        if (canvas == null || menuUI == null)
+        {
+            Debug.LogError("[MAINMENU SETUP] Canvas_MainMenu atau MainMenuUI tidak ditemukan di scene MainMenu.");
+            return false;
+        }
+
+        return true;
+    }
+
+    private static Slider FindByNames(Slider[] sliders, params string[] names)
+    {
+        foreach (string n in names)
+        {
+            Slider found = sliders.FirstOrDefault(s => s != null && s.name == n);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static Sprite LoadSingleOrBestSprite(string assetPath)
+    {
+        Sprite direct = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+        if (direct != null) return direct;
+        return AssetDatabase.LoadAllAssetsAtPath(assetPath).OfType<Sprite>()
+            .OrderByDescending(s => s.rect.width * s.rect.height).FirstOrDefault();
     }
 
     private static Sprite LoadSubSprite(string assetPath, string subSpriteName)
